@@ -1,0 +1,1 @@
+# Full Föküs Proguard rules
