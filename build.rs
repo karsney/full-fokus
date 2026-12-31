@@ -20,8 +20,8 @@ fn main() {
         res.set_icon(ico_path.to_str().expect("Valid UTF-8 path"));
         res.set("ProductName", "Full Föküs");
         res.set("FileDescription", "Full Föküs");
-        res.set("FileVersion", "3.2.1");
-        res.set("ProductVersion", "3.2.1");
+        res.set("FileVersion", "3.2.2");
+        res.set("ProductVersion", "3.2.2");
         res.set("LegalCopyright", "Full Föküs (MIT)");
         if let Err(err) = res.compile() {
             println!("cargo:warning=Could not embed Windows icon: {err}");

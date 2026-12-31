@@ -98,6 +98,10 @@ enum ConfirmAction {
     ClearPeriodSessions,
     ClearDoneTasks,
     RestoreBackup,
+    DeleteSession(u64),
+    DeleteTask(u64),
+    DeleteGoal(u64),
+    DeleteNote(u64),
 }
 
 struct Toast {
@@ -1035,6 +1039,36 @@ impl FullFokusApp {
                         self.persist();
                         self.show_toast(s.toast_cleared, None);
                     }
+                    Some(ConfirmAction::DeleteSession(id)) => {
+                        if let Some(pos) = self.sessions.iter().position(|e| e.id == id) {
+                            let removed = self.sessions.remove(pos);
+                            rollback_task_for_session(&mut self.tasks, &removed);
+                            if self.active_session_id == Some(id) {
+                                self.clear_live_session_tracker();
+                            }
+                            self.persist();
+                            self.sync_tray_tooltip();
+                            self.show_toast(s.toast_deleted, None);
+                        }
+                    }
+                    Some(ConfirmAction::DeleteTask(id)) => {
+                        self.tasks.retain(|t| t.id != id);
+                        if self.active_task_id == Some(id) {
+                            self.active_task_id = None;
+                        }
+                        self.persist();
+                        self.show_toast(s.toast_deleted, None);
+                    }
+                    Some(ConfirmAction::DeleteGoal(id)) => {
+                        self.goals.retain(|g| g.id != id);
+                        self.persist();
+                        self.show_toast(s.toast_deleted, None);
+                    }
+                    Some(ConfirmAction::DeleteNote(id)) => {
+                        self.notes.retain(|n| n.id != id);
+                        self.persist();
+                        self.show_toast(s.toast_deleted, None);
+                    }
                     Some(ConfirmAction::RestoreBackup) => match restore_latest_backup() {
                         Ok(restored) => {
                             self.settings = restored.settings;
@@ -1089,15 +1123,8 @@ impl FullFokusApp {
                 }
             }
             Message::DeleteSession(id) => {
-                if let Some(pos) = self.sessions.iter().position(|e| e.id == id) {
-                    let removed = self.sessions.remove(pos);
-                    rollback_task_for_session(&mut self.tasks, &removed);
-                    if self.active_session_id == Some(id) {
-                        self.clear_live_session_tracker();
-                    }
-                    self.persist();
-                    self.sync_tray_tooltip();
-                    self.show_toast(s.toast_deleted, None);
+                if self.sessions.iter().any(|e| e.id == id) {
+                    self.confirm = Some(ConfirmAction::DeleteSession(id));
                 }
             }
             Message::TaskInputChanged(val) => {
@@ -1154,11 +1181,9 @@ impl FullFokusApp {
                 self.persist();
             }
             Message::RemoveTask(id) => {
-                self.tasks.retain(|t| t.id != id);
-                if self.active_task_id == Some(id) {
-                    self.active_task_id = None;
+                if self.tasks.iter().any(|t| t.id == id) {
+                    self.confirm = Some(ConfirmAction::DeleteTask(id));
                 }
-                self.persist();
             }
             Message::RequestClearDoneTasks => {
                 if self.tasks.iter().any(|t| t.done) {
@@ -1227,8 +1252,9 @@ impl FullFokusApp {
                 }
             }
             Message::RemoveGoal(id) => {
-                self.goals.retain(|g| g.id != id);
-                self.persist();
+                if self.goals.iter().any(|g| g.id == id) {
+                    self.confirm = Some(ConfirmAction::DeleteGoal(id));
+                }
             }
             Message::NoteInputChanged(val) => {
                 if val.chars().count() <= 140 {
@@ -1288,8 +1314,9 @@ impl FullFokusApp {
                 }
             }
             Message::RemoveNote(id) => {
-                self.notes.retain(|n| n.id != id);
-                self.persist();
+                if self.notes.iter().any(|n| n.id == id) {
+                    self.confirm = Some(ConfirmAction::DeleteNote(id));
+                }
             }
             Message::SetRain(v) => {
                 self.settings.rain_vol = v.clamp(0.0, 1.0);
@@ -1559,30 +1586,72 @@ impl FullFokusApp {
         p: theme::Palette,
         s: Strings,
     ) -> Element<'_, Message> {
-        let (title, body, confirm_label, is_danger) = match action {
+        let (title, body, confirm_label, is_danger): (&str, String, &str, bool) = match action {
             ConfirmAction::ResetTimer => (
                 s.confirm_reset_title,
-                s.confirm_reset_body,
+                s.confirm_reset_body.to_string(),
                 s.reset,
                 false,
             ),
             ConfirmAction::ClearPeriodSessions => (
                 s.confirm_clear_stats_title,
-                s.confirm_clear_stats_body,
+                s.confirm_clear_stats_body.to_string(),
                 s.clear,
                 true,
             ),
             ConfirmAction::ClearDoneTasks => (
                 s.confirm_clear_done_title,
-                s.confirm_clear_done_body,
+                s.confirm_clear_done_body.to_string(),
                 s.clear,
                 true,
             ),
             ConfirmAction::RestoreBackup => (
                 s.confirm_restore_title,
-                s.confirm_restore_body,
+                s.confirm_restore_body.to_string(),
                 s.restore_btn,
                 false,
+            ),
+            ConfirmAction::DeleteSession(id) => {
+                let detail = self
+                    .sessions
+                    .iter()
+                    .find(|e| e.id == id)
+                    .map(|e| {
+                        format!(
+                            "{} ({}, {} {})\n{}",
+                            e.subject,
+                            e.finished_at,
+                            e.minutes,
+                            s.min_unit,
+                            s.confirm_delete_session_body
+                        )
+                    })
+                    .unwrap_or_else(|| s.confirm_delete_session_body.to_string());
+                (s.confirm_delete_session_title, detail, s.delete_btn, true)
+            }
+            ConfirmAction::DeleteTask(id) => {
+                let detail = self
+                    .tasks
+                    .iter()
+                    .find(|t| t.id == id)
+                    .map(|t| format!("{}\n{}", t.title, s.confirm_delete_task_body))
+                    .unwrap_or_else(|| s.confirm_delete_task_body.to_string());
+                (s.confirm_delete_task_title, detail, s.delete_btn, true)
+            }
+            ConfirmAction::DeleteGoal(id) => {
+                let detail = self
+                    .goals
+                    .iter()
+                    .find(|g| g.id == id)
+                    .map(|g| format!("{}\n{}", g.title, s.confirm_delete_goal_body))
+                    .unwrap_or_else(|| s.confirm_delete_goal_body.to_string());
+                (s.confirm_delete_goal_title, detail, s.delete_btn, true)
+            }
+            ConfirmAction::DeleteNote(_) => (
+                s.confirm_delete_note_title,
+                s.confirm_delete_note_body.to_string(),
+                s.delete_btn,
+                true,
             ),
         };
 

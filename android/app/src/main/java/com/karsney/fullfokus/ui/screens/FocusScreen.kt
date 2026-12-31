@@ -26,9 +26,9 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import com.karsney.fullfokus.ui.components.FullFokusConfirmDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -42,7 +42,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -388,44 +387,32 @@ fun FocusScreen(
     }
 
     if (showResetConfirm) {
-        AlertDialog(
-            onDismissRequest = { showResetConfirm = false },
-            title = { Text(strings.resetTitle) },
-            text = { Text(strings.resetBody) },
-            confirmButton = {
-                Button(onClick = {
-                    showResetConfirm = false
-                    onReset()
-                }) {
-                    Text(strings.confirm)
-                }
+        FullFokusConfirmDialog(
+            title = strings.resetTitle,
+            body = strings.resetBody,
+            confirmLabel = strings.confirm,
+            cancelLabel = strings.cancel,
+            isDanger = false,
+            onConfirm = {
+                showResetConfirm = false
+                onReset()
             },
-            dismissButton = {
-                TextButton(onClick = { showResetConfirm = false }) {
-                    Text(strings.cancel)
-                }
-            }
+            onDismiss = { showResetConfirm = false }
         )
     }
 
     if (showDndDialog) {
-        AlertDialog(
-            onDismissRequest = { showDndDialog = false },
-            title = { Text(strings.dndPermissionTitle) },
-            text = { Text(strings.dndPermissionBody) },
-            confirmButton = {
-                Button(onClick = {
-                    showDndDialog = false
-                    onOpenDndSettings()
-                }) {
-                    Text(strings.dndGrantAction)
-                }
+        FullFokusConfirmDialog(
+            title = strings.dndPermissionTitle,
+            body = strings.dndPermissionBody,
+            confirmLabel = strings.dndGrantAction,
+            cancelLabel = strings.cancel,
+            isDanger = false,
+            onConfirm = {
+                showDndDialog = false
+                onOpenDndSettings()
             },
-            dismissButton = {
-                TextButton(onClick = { showDndDialog = false }) {
-                    Text(strings.cancel)
-                }
-            }
+            onDismiss = { showDndDialog = false }
         )
     }
 

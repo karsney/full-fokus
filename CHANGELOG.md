@@ -2,6 +2,11 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.2.2 (2027-01-01)
+
+- Standardized confirmation dialogs across the entire app on both Windows and Android (`FullFokusConfirmDialog` on Android, unified `view_confirm_modal` on Windows).
+- Every delete action (session record, task, goal, note, clear completed tasks, clear period records) now prompts with a matching confirmation dialog showing context details and a distinct destructive action button.
+
 ## v3.2.1 (2027-01-01)
 
 - Added single-record delete (`x`) buttons in **Stats > Records** on both Windows and Android. Deleting a session automatically rolls back the timer dial counter (for example, `3/4` back to `2/4`), today's summary, and the matching task's total minutes and completed session count.

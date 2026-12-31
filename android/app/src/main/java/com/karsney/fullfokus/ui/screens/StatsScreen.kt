@@ -49,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.karsney.fullfokus.i18n.AppStrings
 import com.karsney.fullfokus.model.AppState
+import com.karsney.fullfokus.model.SessionEntry
 import com.karsney.fullfokus.model.StatsPeriod
+import com.karsney.fullfokus.ui.components.FullFokusConfirmDialog
 import com.karsney.fullfokus.model.computeStreaks
 import com.karsney.fullfokus.model.formatDurationCompact
 import com.karsney.fullfokus.ui.theme.subjectColor
@@ -76,6 +78,7 @@ fun StatsScreen(
 
     var period by remember { mutableStateOf(StatsPeriod.WEEK) }
     var anchor by remember { mutableStateOf(LocalDate.now()) }
+    var pendingDeleteSession by remember { mutableStateOf<SessionEntry?>(null) }
 
     val (start, end) = when (period) {
         StatsPeriod.DAY -> anchor to anchor
@@ -458,7 +461,7 @@ fun StatsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = cs.onSurfaceVariant
                         )
-                        IconButton(onClick = { onDeleteSession(entry.id) }) {
+                        IconButton(onClick = { pendingDeleteSession = entry }) {
                             Icon(Icons.Outlined.Close, contentDescription = null)
                         }
                     }
@@ -538,6 +541,22 @@ fun StatsScreen(
             }
         }
         }
+    }
+
+    pendingDeleteSession?.let { entry ->
+        val subject = entry.subject.ifBlank { strings.unnamed }
+        FullFokusConfirmDialog(
+            title = strings.deleteSessionTitle,
+            body = "$subject (${entry.finishedAt}, ${formatDurationCompact(entry.minutes, strings.hoursShort, strings.minUnit)})\n${strings.deleteSessionBody}",
+            confirmLabel = strings.deleteAction,
+            cancelLabel = strings.cancel,
+            isDanger = true,
+            onConfirm = {
+                pendingDeleteSession = null
+                onDeleteSession(entry.id)
+            },
+            onDismiss = { pendingDeleteSession = null }
+        )
     }
 }
 

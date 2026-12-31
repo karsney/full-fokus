@@ -54,6 +54,7 @@ import com.karsney.fullfokus.model.AppState
 import com.karsney.fullfokus.model.TaskFilter
 import com.karsney.fullfokus.model.TasksTab
 import com.karsney.fullfokus.model.formatDurationCompact
+import com.karsney.fullfokus.ui.components.FullFokusConfirmDialog
 import com.karsney.fullfokus.ui.theme.SUBJECT_COUNT
 import com.karsney.fullfokus.ui.theme.subjectColor
 import java.time.LocalDate
@@ -89,6 +90,10 @@ fun TasksScreen(
     var goalHours by remember { mutableStateOf("10") }
 
     var noteInput by remember { mutableStateOf("") }
+    var pendingDeleteTaskId by remember { mutableStateOf<Long?>(null) }
+    var pendingDeleteGoalId by remember { mutableStateOf<Long?>(null) }
+    var pendingDeleteNoteId by remember { mutableStateOf<Long?>(null) }
+    var showClearDoneConfirm by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -192,7 +197,7 @@ fun TasksScreen(
                         }
                     }
                     if (state.tasks.any { it.done }) {
-                        TextButton(onClick = onClearDone) {
+                        TextButton(onClick = { showClearDoneConfirm = true }) {
                             Text(strings.clearDone)
                         }
                     }
@@ -271,7 +276,7 @@ fun TasksScreen(
                                                 .clip(RoundedCornerShape(4.dp))
                                         )
                                     }
-                                    IconButton(onClick = { onDeleteTask(task.id) }) {
+                                    IconButton(onClick = { pendingDeleteTaskId = task.id }) {
                                         Icon(Icons.Outlined.Close, contentDescription = null)
                                     }
                                 }
@@ -380,7 +385,7 @@ fun TasksScreen(
                                                 .clip(RoundedCornerShape(6.dp))
                                         )
                                     }
-                                    IconButton(onClick = { onDeleteGoal(goal.id) }) {
+                                    IconButton(onClick = { pendingDeleteGoalId = goal.id }) {
                                         Icon(Icons.Outlined.Close, contentDescription = null)
                                     }
                                 }
@@ -452,7 +457,7 @@ fun TasksScreen(
                                     IconButton(onClick = { onConvertNoteToTask(note.id) }) {
                                         Icon(Icons.Outlined.AddTask, contentDescription = strings.makeTask)
                                     }
-                                    IconButton(onClick = { onDeleteNote(note.id) }) {
+                                    IconButton(onClick = { pendingDeleteNoteId = note.id }) {
                                         Icon(Icons.Outlined.Close, contentDescription = null)
                                     }
                                 }
@@ -462,6 +467,70 @@ fun TasksScreen(
                 }
             }
         }
+    }
+
+    pendingDeleteTaskId?.let { id ->
+        val title = state.tasks.firstOrNull { it.id == id }?.title
+        val body = if (title != null) "$title\n${strings.deleteTaskBody}" else strings.deleteTaskBody
+        FullFokusConfirmDialog(
+            title = strings.deleteTaskTitle,
+            body = body,
+            confirmLabel = strings.deleteAction,
+            cancelLabel = strings.cancel,
+            isDanger = true,
+            onConfirm = {
+                pendingDeleteTaskId = null
+                onDeleteTask(id)
+            },
+            onDismiss = { pendingDeleteTaskId = null }
+        )
+    }
+
+    pendingDeleteGoalId?.let { id ->
+        val title = state.goals.firstOrNull { it.id == id }?.title
+        val body = if (title != null) "$title\n${strings.deleteGoalBody}" else strings.deleteGoalBody
+        FullFokusConfirmDialog(
+            title = strings.deleteGoalTitle,
+            body = body,
+            confirmLabel = strings.deleteAction,
+            cancelLabel = strings.cancel,
+            isDanger = true,
+            onConfirm = {
+                pendingDeleteGoalId = null
+                onDeleteGoal(id)
+            },
+            onDismiss = { pendingDeleteGoalId = null }
+        )
+    }
+
+    pendingDeleteNoteId?.let { id ->
+        FullFokusConfirmDialog(
+            title = strings.deleteNoteTitle,
+            body = strings.deleteNoteBody,
+            confirmLabel = strings.deleteAction,
+            cancelLabel = strings.cancel,
+            isDanger = true,
+            onConfirm = {
+                pendingDeleteNoteId = null
+                onDeleteNote(id)
+            },
+            onDismiss = { pendingDeleteNoteId = null }
+        )
+    }
+
+    if (showClearDoneConfirm) {
+        FullFokusConfirmDialog(
+            title = strings.clearDoneTitle,
+            body = strings.clearDoneBody,
+            confirmLabel = strings.deleteAction,
+            cancelLabel = strings.cancel,
+            isDanger = true,
+            onConfirm = {
+                showClearDoneConfirm = false
+                onClearDone()
+            },
+            onDismiss = { showClearDoneConfirm = false }
+        )
     }
 }
 
