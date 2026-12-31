@@ -2,17 +2,17 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.0.0 (2026-12-31)
+
+- **Windows System Tray**: live countdown tooltip and right-click quick menu (`Show / Hide`, `Start / Pause`, `Exit`).
+- **Global Hotkey**: `Ctrl+Alt+Space` toggles Start / Pause from any application.
+- **Auto-Mute Notifications**: optional setting to automatically mute Windows notifications during focus sessions and restore them on breaks or exit.
+- **Exam & Goal Tracker**: new `Goals` tab in the side panel with exam date countdowns, target study hours, and live progress linked to matching focus sessions.
+- **365-Day Activity Heatmap & Streaks**: GitHub-style 52-week intensity heatmap with hover tooltips plus current and best streak counters in the Year analytics view.
+- **Backup & Export**: one-click JSON backup, latest backup restore with confirmation modal, Excel-friendly UTF-8 CSV export, and open-folder shortcut (`Documents\FullFokus\`).
+- **Windows Installer**: classic per-user setup wizard (`FullFokus-Setup-v3.0.0-windows-x64.exe`, Turkish & English, Start Menu & optional Desktop shortcut, clean uninstaller) built with Inno Setup 6, alongside the standalone portable `FullFokus.exe`.
+- **README Screenshot**: added live screenshot preview of the Lava theme interface.
+
 ## v2.3.0 (2026-12-31)
 
-- First public GitHub release of Full Föküs, a native desktop focus timer written in Rust using `iced` and `rodio`.
-- Frameless custom window with 4x MSAA antialiasing, vector window controls, and multi-size embedded PNG-in-ICO icon synced to the active theme.
-- Six built-in themes: Lava (default), Paper, Linen, Ice, Charcoal, Forest.
-- Bilingual UI with instant Turkish (`TR`) and English (`EN`) switching.
-- Flow mode that counts up past `00:00` and calculates a proportional break when you finish.
-- Always-on-top Mini mode (`368 x 86`).
-- Collapsible side panel with color-coded task queue, session targets, filters, and pinnable distraction notes convertible into tasks.
-- Day, Week, Month, and Year analytics with stacked subject-colored bars, interactive hover tooltips, KPI cards, and local 400-day history retention.
-- Automatic elapsed time saving when pausing, resetting, switching modes, or exiting.
-- Pure Rust 3-channel ambient sound mixer (Rain, Brown noise, Room) and two-note completion chime.
-- Optional Windows notification mute switch (`HKCU`) with backup file recovery on exit and next startup after crashes.
-- Confirmation dialogs for destructive actions and non-intrusive toast notifications dynamically centered to the active canvas.
+- First public GitHub release with Flow mode, 6 themes (Lava default), bilingual TR/EN UI, Day/Week/Month/Year stacked analytics, live pause saving, 3-channel ambient mixer, Mini mode, crash-safe Windows notification mute, confirmation dialogs, and toast notifications.

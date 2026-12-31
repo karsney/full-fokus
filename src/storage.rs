@@ -1,7 +1,7 @@
 use crate::i18n::Lang;
 use crate::theme::ThemeId;
 use chrono::{Duration, Local, Timelike};
-use directories::ProjectDirs;
+use directories::{ProjectDirs, UserDirs};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -22,6 +22,16 @@ pub struct TaskItem {
     pub target_sessions: u32,
     #[serde(default)]
     pub completed_sessions: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExamGoal {
+    pub id: u64,
+    pub title: String,
+    pub date: String, // YYYY-MM-DD
+    pub target_hours: u32,
+    #[serde(default)]
+    pub color_idx: u8,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,6 +71,7 @@ pub struct AppSettings {
     pub long_break_interval: u32,
     pub flow_mode: bool,
     pub auto_start: bool,
+    pub auto_dnd: bool,
     pub chime_enabled: bool,
     pub rain_vol: f32,
     pub brown_vol: f32,
@@ -80,6 +91,7 @@ impl Default for AppSettings {
             long_break_interval: 4,
             flow_mode: true,
             auto_start: false,
+            auto_dnd: false,
             chime_enabled: true,
             rain_vol: 0.0,
             brown_vol: 0.0,
@@ -96,6 +108,8 @@ pub struct PersistedState {
     pub settings: AppSettings,
     pub next_id: u64,
     pub tasks: Vec<TaskItem>,
+    #[serde(default)]
+    pub goals: Vec<ExamGoal>,
     pub active_task_id: Option<u64>,
     pub notes: Vec<NoteItem>,
     pub sessions: Vec<SessionEntry>,
@@ -107,6 +121,7 @@ impl Default for PersistedState {
             settings: AppSettings::default(),
             next_id: 1,
             tasks: Vec::new(),
+            goals: Vec::new(),
             active_task_id: None,
             notes: Vec::new(),
             sessions: Vec::new(),
@@ -136,19 +151,39 @@ fn legacy_state_path() -> Option<PathBuf> {
     Some(dirs.config_dir().join("state_v2.json"))
 }
 
+pub fn backup_dir() -> Option<PathBuf> {
+    let base = UserDirs::new()?
+        .document_dir()
+        .map(PathBuf::from)
+        .or_else(|| UserDirs::new().map(|u| u.home_dir().to_path_buf()))?;
+    Some(base.join("FullFokus"))
+}
+
 pub fn load_state() -> PersistedState {
     let primary = state_path();
-    let raw = primary
+    let (raw, loaded_path) = match primary
         .as_ref()
-        .and_then(|p| fs::read_to_string(p).ok())
-        .or_else(|| legacy_state_path().and_then(|p| fs::read_to_string(p).ok()));
-
-    let Some(raw) = raw else {
-        return PersistedState::default();
+        .and_then(|p| fs::read_to_string(p).ok().map(|r| (r, p.clone())))
+        .or_else(|| {
+            legacy_state_path()
+                .and_then(|p| fs::read_to_string(&p).ok().map(|r| (r, p)))
+        }) {
+        Some(pair) => pair,
+        None => return PersistedState::default(),
     };
 
-    let mut state: PersistedState = serde_json::from_str(&raw).unwrap_or_default();
+    match serde_json::from_str::<PersistedState>(&raw) {
+        Ok(state) => sanitize_state(state),
+        Err(_) => {
+            // Preserve corrupted file instead of silently overwriting it on next save
+            let corrupt_path = loaded_path.with_extension("corrupt.json");
+            let _ = fs::copy(&loaded_path, corrupt_path);
+            PersistedState::default()
+        }
+    }
+}
 
+fn sanitize_state(mut state: PersistedState) -> PersistedState {
     state.settings.focus_min = state.settings.focus_min.clamp(1, 180);
     state.settings.short_break_min = state.settings.short_break_min.clamp(1, 60);
     state.settings.long_break_min = state.settings.long_break_min.clamp(1, 90);
@@ -161,13 +196,16 @@ pub fn load_state() -> PersistedState {
         task.target_sessions = task.target_sessions.clamp(1, 20);
         task.color_idx %= 8;
     }
+    for goal in &mut state.goals {
+        goal.target_hours = goal.target_hours.clamp(1, 500);
+        goal.color_idx %= 8;
+    }
 
     let cutoff = (Local::now() - Duration::days(400))
         .format("%Y-%m-%d")
         .to_string();
     state.sessions.retain(|s| s.date >= cutoff);
 
-    // Ensure legacy sessions have valid ids/hours/colors
     let mut next = state.next_id.max(1);
     for s in &mut state.sessions {
         if s.id == 0 {
@@ -204,6 +242,74 @@ pub fn save_state(state: &PersistedState) {
         let _ = fs::create_dir_all(parent);
     }
     if let Ok(json) = serde_json::to_string_pretty(state) {
-        let _ = fs::write(path, json);
+        let tmp = path.with_extension("json.tmp");
+        if fs::write(&tmp, &json).is_ok() {
+            let _ = fs::rename(&tmp, &path);
+        }
+    }
+}
+
+pub fn export_backup_json(state: &PersistedState) -> Result<PathBuf, String> {
+    let dir = backup_dir().ok_or_else(|| "No documents folder".to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let stamp = Local::now().format("%Y-%m-%d_%H%M%S");
+    let path = dir.join(format!("FullFokus-backup-{stamp}.json"));
+    let json = serde_json::to_string_pretty(state).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension("json.tmp");
+    fs::write(&tmp, json).map_err(|e| e.to_string())?;
+    fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+fn csv_safe(val: &str) -> String {
+    let sanitized = if matches!(val.chars().next(), Some('=' | '+' | '-' | '@' | '\t' | '\r')) {
+        format!("'{val}")
+    } else {
+        val.to_string()
+    };
+    sanitized.replace('"', "\"\"")
+}
+
+pub fn export_sessions_csv(sessions: &[SessionEntry]) -> Result<PathBuf, String> {
+    let dir = backup_dir().ok_or_else(|| "No documents folder".to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let stamp = Local::now().format("%Y-%m-%d_%H%M%S");
+    let path = dir.join(format!("FullFokus-sessions-{stamp}.csv"));
+
+    let mut csv = String::from("\u{FEFF}Date,Time,Subject,Minutes\r\n");
+    for s in sessions {
+        let escaped = csv_safe(&s.subject);
+        csv.push_str(&format!("{},{},\"{}\",{}\r\n", s.date, s.finished_at, escaped, s.minutes));
+    }
+    fs::write(&path, csv).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+pub fn restore_latest_backup() -> Result<PersistedState, String> {
+    let dir = backup_dir().ok_or_else(|| "No documents folder".to_string())?;
+    let entries = fs::read_dir(&dir).map_err(|e| e.to_string())?;
+    let mut backups: Vec<PathBuf> = entries
+        .filter_map(|e| e.ok().map(|x| x.path()))
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .map(|n| n.starts_with("FullFokus-backup-") && n.ends_with(".json"))
+                .unwrap_or(false)
+        })
+        .collect();
+    backups.sort();
+    let latest = backups
+        .pop()
+        .ok_or_else(|| "No backup file found".to_string())?;
+    let raw = fs::read_to_string(&latest).map_err(|e| e.to_string())?;
+    let state: PersistedState = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    Ok(sanitize_state(state))
+}
+
+pub fn open_backup_folder() {
+    if let Some(dir) = backup_dir() {
+        let _ = fs::create_dir_all(&dir);
+        #[cfg(windows)]
+        let _ = std::process::Command::new("explorer.exe").arg(&dir).spawn();
     }
 }

@@ -1,6 +1,5 @@
 /target
-/FullFokus.exe
-/Odak.exe
+/*.exe
 /*.zip
 /SHA256SUMS.txt
 /*.ico

@@ -37,48 +37,48 @@ fn backup_path() -> Option<PathBuf> {
 }
 
 #[cfg(windows)]
-fn apply_backup(backup: &DndBackup) {
+fn apply_backup(backup: &DndBackup) -> bool {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    if let Ok((push_key, _)) = hkcu.create_subkey(PUSH_KEY) {
-        match backup.toast_enabled {
-            Some(v) => {
-                let _ = push_key.set_value(VAL_TOAST_ENABLED, &v);
-            }
-            None => {
-                let _ = push_key.delete_value(VAL_TOAST_ENABLED);
-            }
-        }
-    }
-    if let Ok((notif_key, _)) = hkcu.create_subkey(NOTIF_SETTINGS_KEY) {
-        match backup.noc_toasts {
-            Some(v) => {
-                let _ = notif_key.set_value(VAL_NOC_TOASTS, &v);
-            }
-            None => {
-                let _ = notif_key.delete_value(VAL_NOC_TOASTS);
-            }
-        }
-        match backup.noc_sound {
-            Some(v) => {
-                let _ = notif_key.set_value(VAL_NOC_SOUND, &v);
-            }
-            None => {
-                let _ = notif_key.delete_value(VAL_NOC_SOUND);
-            }
-        }
-    }
+    let Ok((push_key, _)) = hkcu.create_subkey(PUSH_KEY) else {
+        return false;
+    };
+    let Ok((notif_key, _)) = hkcu.create_subkey(NOTIF_SETTINGS_KEY) else {
+        return false;
+    };
+
+    let ok1 = match backup.toast_enabled {
+        Some(v) => push_key.set_value(VAL_TOAST_ENABLED, &v).is_ok(),
+        None => push_key.delete_value(VAL_TOAST_ENABLED).is_ok() || push_key.get_value::<u32, _>(VAL_TOAST_ENABLED).is_err(),
+    };
+    let ok2 = match backup.noc_toasts {
+        Some(v) => notif_key.set_value(VAL_NOC_TOASTS, &v).is_ok(),
+        None => notif_key.delete_value(VAL_NOC_TOASTS).is_ok() || notif_key.get_value::<u32, _>(VAL_NOC_TOASTS).is_err(),
+    };
+    let ok3 = match backup.noc_sound {
+        Some(v) => notif_key.set_value(VAL_NOC_SOUND, &v).is_ok(),
+        None => notif_key.delete_value(VAL_NOC_SOUND).is_ok() || notif_key.get_value::<u32, _>(VAL_NOC_SOUND).is_err(),
+    };
+    ok1 && ok2 && ok3
 }
 
 #[cfg(windows)]
-fn write_backup(backup: &DndBackup) {
-    if let Some(path) = backup_path() {
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        if let Ok(json) = serde_json::to_string_pretty(backup) {
-            let _ = fs::write(path, json);
+fn write_backup(backup: &DndBackup) -> bool {
+    let Some(path) = backup_path() else {
+        return false;
+    };
+    if let Some(parent) = path.parent() {
+        if fs::create_dir_all(parent).is_err() {
+            return false;
         }
     }
+    let Ok(json) = serde_json::to_string_pretty(backup) else {
+        return false;
+    };
+    let tmp = path.with_extension("json.tmp");
+    if fs::write(&tmp, json).is_err() {
+        return false;
+    }
+    fs::rename(&tmp, &path).is_ok()
 }
 
 #[cfg(windows)]
@@ -116,9 +116,10 @@ impl WindowsNotificationGuard {
         };
         if let Ok(raw) = fs::read_to_string(&path) {
             if let Ok(backup) = serde_json::from_str::<DndBackup>(&raw) {
-                apply_backup(&backup);
+                if apply_backup(&backup) {
+                    let _ = fs::remove_file(path);
+                }
             }
-            let _ = fs::remove_file(path);
         }
     }
 
@@ -145,7 +146,10 @@ impl WindowsNotificationGuard {
                 noc_toasts: notif_key.get_value::<u32, _>(VAL_NOC_TOASTS).ok(),
                 noc_sound: notif_key.get_value::<u32, _>(VAL_NOC_SOUND).ok(),
             };
-            write_backup(&backup);
+            // Refuse to mute if backup cannot be safely persisted to disk
+            if !write_backup(&backup) {
+                return false;
+            }
 
             let ok1 = push_key.set_value(VAL_TOAST_ENABLED, &0u32).is_ok();
             let ok2 = notif_key.set_value(VAL_NOC_TOASTS, &0u32).is_ok();
@@ -158,12 +162,21 @@ impl WindowsNotificationGuard {
             remove_backup();
             false
         } else {
-            if let Some(backup) = self.backup.take() {
-                apply_backup(&backup);
+            let restored = match self.backup.take() {
+                Some(backup) => {
+                    let ok = apply_backup(&backup);
+                    if !ok {
+                        self.backup = Some(backup);
+                    }
+                    ok
+                }
+                None => true,
+            };
+            if restored {
+                remove_backup();
+                self.muted = false;
             }
-            remove_backup();
-            self.muted = false;
-            true
+            restored
         }
     }
 

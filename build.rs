@@ -12,12 +12,16 @@ fn main() {
         let sizes: [u32; 6] = [16, 32, 48, 64, 128, 256];
         write_png_ico(&ico_path, &sizes).expect("Failed to generate odak.ico");
 
+        let assets_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("assets");
+        let _ = std::fs::create_dir_all(&assets_dir);
+        let _ = std::fs::copy(&ico_path, assets_dir.join("fullfokus.ico"));
+
         let mut res = winresource::WindowsResource::new();
         res.set_icon(ico_path.to_str().expect("Valid UTF-8 path"));
         res.set("ProductName", "Full Föküs");
         res.set("FileDescription", "Full Föküs");
-        res.set("FileVersion", "2.3.0");
-        res.set("ProductVersion", "2.3.0");
+        res.set("FileVersion", "3.0.0");
+        res.set("ProductVersion", "3.0.0");
         res.set("LegalCopyright", "Full Föküs (MIT)");
         if let Err(err) = res.compile() {
             println!("cargo:warning=Could not embed Windows icon: {err}");
