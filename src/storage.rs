@@ -75,7 +75,6 @@ pub struct AppSettings {
     pub long_break_interval: u32,
     pub flow_mode: bool,
     pub auto_start: bool,
-    pub auto_dnd: bool,
     pub chime_enabled: bool,
     #[serde(default = "default_true")]
     pub check_updates: bool,
@@ -97,7 +96,6 @@ impl Default for AppSettings {
             long_break_interval: 4,
             flow_mode: true,
             auto_start: false,
-            auto_dnd: false,
             chime_enabled: true,
             check_updates: true,
             rain_vol: 0.0,

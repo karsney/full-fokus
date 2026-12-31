@@ -1,6 +1,6 @@
 [package]
 name = "full-fokus"
-version = "3.1.0"
+version = "3.1.1"
 edition = "2021"
 description = "Full Föküs - Native Rust focus timer with flow mode, goal tracker, heatmap analytics, ambient mixer, system tray, global hotkey, and Windows notification mute."
 license = "MIT"

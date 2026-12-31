@@ -167,7 +167,7 @@ enum Message {
     SetRoom(f32),
     ToggleMute,
     SoundPreset(f32, f32, f32),
-    ToggleDnd(bool),
+    OpenWindowsDnd,
 
     SetLang(Lang),
     SetTheme(ThemeId),
@@ -178,7 +178,6 @@ enum Message {
     AdjustInterval(i32),
     ToggleFlowMode(bool),
     ToggleAutoStart(bool),
-    ToggleAutoDnd(bool),
     ToggleChime(bool),
 
     BackupJson,
@@ -231,8 +230,6 @@ struct FullFokusApp {
 
     confirm: Option<ConfirmAction>,
     toast: Option<Toast>,
-    dnd_active: bool,
-    dnd_guard: notify::WindowsNotificationGuard,
     tray: SystemTray,
     audio: AudioEngine,
     update_tx: std::sync::mpsc::Sender<UpdateEvent>,
@@ -244,7 +241,7 @@ struct FullFokusApp {
 
 impl FullFokusApp {
     fn new() -> Self {
-        notify::WindowsNotificationGuard::recover_if_needed();
+        notify::recover_if_needed();
         let state = load_state();
         let s = state.settings.lang.strings();
         let initial_secs = state.settings.focus_min as f64 * 60.0;
@@ -298,8 +295,6 @@ impl FullFokusApp {
             session_counted: false,
             confirm: None,
             toast: None,
-            dnd_active: false,
-            dnd_guard: notify::WindowsNotificationGuard::new(),
             tray,
             audio,
             update_tx,
@@ -390,16 +385,6 @@ impl FullFokusApp {
             dot_color: color,
             created_at: Instant::now(),
         });
-    }
-
-    fn apply_auto_dnd(&mut self, mute: bool) {
-        if mute {
-            if self.settings.auto_dnd && self.dnd_guard.set_muted(true) {
-                self.dnd_active = true;
-            }
-        } else if (self.settings.auto_dnd || self.dnd_active) && self.dnd_guard.set_muted(false) {
-            self.dnd_active = false;
-        }
     }
 
     fn clear_live_session_tracker(&mut self) {
@@ -525,7 +510,6 @@ impl FullFokusApp {
                 }
             }
             self.clear_live_session_tracker();
-            self.apply_auto_dnd(false);
         }
 
         self.is_running = false;
@@ -548,9 +532,6 @@ impl FullFokusApp {
         if natural && self.settings.auto_start {
             self.is_running = true;
             self.last_tick = Some(Instant::now());
-            if next == Mode::Focus {
-                self.apply_auto_dnd(true);
-            }
         }
         self.sync_tray_tooltip();
     }
@@ -586,9 +567,6 @@ impl FullFokusApp {
             }
             self.is_running = true;
             self.last_tick = Some(Instant::now());
-            if self.mode == Mode::Focus {
-                self.apply_auto_dnd(true);
-            }
         }
         self.sync_tray_tooltip();
     }
@@ -727,8 +705,6 @@ impl FullFokusApp {
                 if self.mode == Mode::Focus {
                     self.commit_live_session(false);
                 }
-                let _ = self.dnd_guard.set_muted(false);
-                self.dnd_active = false;
                 if let Some(id) = self.window_id {
                     return window::close(id);
                 }
@@ -777,8 +753,6 @@ impl FullFokusApp {
                             if self.mode == Mode::Focus {
                                 self.commit_live_session(false);
                             }
-                            let _ = self.dnd_guard.set_muted(false);
-                            self.dnd_active = false;
                             updater::launch_installer(&path);
                             if let Some(id) = self.window_id {
                                 return window::close(id);
@@ -813,8 +787,6 @@ impl FullFokusApp {
                             if self.mode == Mode::Focus {
                                 self.commit_live_session(false);
                             }
-                            let _ = self.dnd_guard.set_muted(false);
-                            self.dnd_active = false;
                             if let Some(id) = self.window_id {
                                 return window::close(id);
                             }
@@ -897,7 +869,6 @@ impl FullFokusApp {
                         );
                     }
                     self.clear_live_session_tracker();
-                    self.apply_auto_dnd(false);
                 }
                 self.is_running = false;
                 self.in_overrun = false;
@@ -959,7 +930,6 @@ impl FullFokusApp {
                 self.last_tick = None;
                 self.commit_live_session(true);
                 self.clear_live_session_tracker();
-                self.apply_auto_dnd(false);
 
                 self.show_toast(
                     format!("{name}  {logged_min} {} {}", s.min_unit, s.toast_saved),
@@ -1005,7 +975,6 @@ impl FullFokusApp {
                                 self.show_toast(s.toast_reset, None);
                             }
                             self.clear_live_session_tracker();
-                            self.apply_auto_dnd(false);
                         } else {
                             self.show_toast(s.toast_reset, None);
                         }
@@ -1315,16 +1284,9 @@ impl FullFokusApp {
                 self.sync_audio();
                 self.persist();
             }
-            Message::ToggleDnd(enable) => {
-                if self.dnd_guard.set_muted(enable) {
-                    self.dnd_active = enable;
-                    let accent = self.settings.theme.palette().accent;
-                    if enable {
-                        self.show_toast(s.toast_dnd_on, Some(accent));
-                    } else {
-                        self.show_toast(s.toast_dnd_off, None);
-                    }
-                }
+            Message::OpenWindowsDnd => {
+                notify::open_windows_dnd_settings();
+                self.show_toast(s.toast_dnd_opened, None);
             }
             Message::SetLang(lang) => {
                 self.settings.lang = lang;
@@ -1388,10 +1350,6 @@ impl FullFokusApp {
             }
             Message::ToggleAutoStart(v) => {
                 self.settings.auto_start = v;
-                self.persist();
-            }
-            Message::ToggleAutoDnd(v) => {
-                self.settings.auto_dnd = v;
                 self.persist();
             }
             Message::ToggleChime(v) => {
@@ -2086,17 +2044,10 @@ impl FullFokusApp {
         .style(theme::ghost_button(p))
         .on_press(Message::ToggleView(View::Sound));
 
-        let dnd_toggle = row![
-            toggler(self.dnd_active)
-                .on_toggle(Message::ToggleDnd)
-                .size(19.0)
-                .style(theme::modern_toggler(p)),
-            text(s.mute_notifications)
-                .size(13)
-                .color(if self.dnd_active { p.text } else { p.muted }),
-        ]
-        .spacing(8)
-        .align_y(Vertical::Center);
+        let dnd_btn = button(text(s.dnd_btn).size(13))
+            .padding([7, 12])
+            .style(theme::ghost_button(p))
+            .on_press(Message::OpenWindowsDnd);
 
         let today_mins: u32 = self.today_sessions().iter().map(|e| e.minutes).sum();
         let summary = text(format!(
@@ -2111,8 +2062,8 @@ impl FullFokusApp {
 
         let bottom = row![
             sound_pill,
-            Space::with_width(14),
-            dnd_toggle,
+            Space::with_width(6),
+            dnd_btn,
             Space::with_width(Length::Fill),
             summary,
         ]
@@ -3446,7 +3397,6 @@ impl FullFokusApp {
         let toggles = column![
             toggle_row(p, s.flow_mode_label, self.settings.flow_mode, Message::ToggleFlowMode),
             toggle_row(p, s.auto_start_label, self.settings.auto_start, Message::ToggleAutoStart),
-            toggle_row(p, s.auto_dnd_label, self.settings.auto_dnd, Message::ToggleAutoDnd),
             toggle_row(p, s.chime_label, self.settings.chime_enabled, Message::ToggleChime),
             toggle_row(
                 p,

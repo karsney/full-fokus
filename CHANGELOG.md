@@ -2,6 +2,12 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.1.1 (2026-12-31)
+
+- Replaced the registry-based notification mute toggle (which Windows 11 Build 26300 does not enforce immediately) with a reliable 1-click **Do Not Disturb** button that opens native Windows Notifications settings (`ms-settings:notifications`).
+- Removed ongoing Windows notification registry mutations and kept one-time legacy `dnd_backup.json` recovery for users upgrading from `v3.0.0` / `v3.1.0`.
+- Updated `README.md` and `SECURITY.md` to match the new behavior accurately.
+
 ## v3.1.0 (2026-12-31)
 
 - **In-app update notifications**: checks GitHub Releases in the background via native WinHTTP, displays a sleek toast and topbar update badge when a newer version is available, and supports one-click download & install (toggleable in Settings).

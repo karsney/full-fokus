@@ -10,13 +10,13 @@ Türkçe: Sade, tamamen çevrimdışı çalışan, Rust ile geliştirilmiş yere
 
 Download from the latest release: https://github.com/karsney/full-fokus/releases/latest
 
-- **Installer (recommended):** `FullFokus-Setup-v3.1.0-windows-x64.exe` (`Next > Install` wizard, clean `Full Föküs` Control Panel entry, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
+- **Installer (recommended):** `FullFokus-Setup-v3.1.1-windows-x64.exe` (`Next > Install` wizard, clean `Full Föküs` Control Panel entry, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
 - **Portable:** `FullFokus.exe` (single standalone executable, run anywhere without installing)
 
 Verify file integrity against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.1.0-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.1.1-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Features
@@ -33,7 +33,7 @@ Get-FileHash .\FullFokus-Setup-v3.1.0-windows-x64.exe -Algorithm SHA256
 - **Day, Week, Month & Year analytics**: stacked color-coded bar charts, interactive hover tooltips, 4 summary KPIs, 52-week activity heatmap with current/best streak counters, and local 400-day history.
 - **Backup & export**: save/restore JSON backups and export Excel-friendly CSV logs in `Documents\FullFokus\`.
 - **3-channel ambient mixer**: offline synthesized Rain, Brown noise, and Room ambience blended click-free.
-- **Windows notification mute & auto-mute**: manual slide toggle on the main screen plus optional auto-mute during focus sessions, with crash-safe backup recovery.
+- **Windows Do Not Disturb shortcut**: one-click button right on the main screen that opens Windows' native **Do Not Disturb** settings (`ms-settings:notifications`) without touching system registry keys.
 - **6 themes & bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, and Forest; live Turkish (`TR`) and English (`EN`) switching.
 - **In-app update notifications**: checks GitHub Releases on startup (can be disabled in Settings) and lets you download and install updates in one click.
 
@@ -53,17 +53,11 @@ cargo +stable-x86_64-pc-windows-gnu build --release
 
 To rebuild the installer, compile `installer/FullFokus.iss` with Inno Setup 6.
 
-## Windows Notifications & Recovery
+## Windows Do Not Disturb
 
-When you turn on **Mute notifications** (or enable **Auto-mute notifications during focus** in Settings), Full Föküs temporarily updates only the current user's (`HKCU`) notification settings:
+Modern Windows 11 builds restrict third-party unpackaged apps from toggling system Do Not Disturb directly. Full Föküs does **not** modify your Windows notification registry settings. Instead, the **Do Not Disturb** button opens **Settings > System > Notifications** (`ms-settings:notifications`) so you can toggle native Windows Do Not Disturb cleanly in one click (or press `Win+A` in Quick Settings).
 
-- `HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\ToastEnabled`
-- `HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\NOC_GLOBAL_SETTING_TOASTS_ENABLED`
-- `HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND`
-
-Original values (including whether a key was unset) are backed up to `%APPDATA%\FullFokus\dnd_backup.json` before changing anything, and restored automatically on disable, break switch, normal exit, or next startup after an unexpected termination.
-
-Manual restore: Windows **Settings > System > Notifications**.
+If you previously used `v3.0.0` or `v3.1.0` with notification muting enabled, `v3.1.1` automatically checks for and restores any leftover `dnd_backup.json` once on startup.
 
 ## Security & SmartScreen
 

@@ -9,11 +9,11 @@ If you discover a security issue in Full Föküs, please open a private security
 Official release executables published on GitHub Releases are currently unsigned. Windows Defender SmartScreen may display an unrecognized app warning on first launch. Always download releases only from the official repository releases page and verify the file checksum against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\FullFokus-v2.3.0-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.1.1-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Privacy and Local Operation
 
-Full Föküs works completely offline. It sends no telemetry, performs no background network requests, and stores all settings, tasks, notes, and session statistics locally in `%APPDATA%\FullFokus\`.
+Full Föküs stores all settings, tasks, goals, notes, and session statistics locally in `%APPDATA%\FullFokus\`. The only optional network request is checking `api.github.com/repos/karsney/full-fokus/releases/latest` for new versions (can be disabled in Settings).
 
-When the optional Windows notification mute toggle is turned on, only the current user's (`HKCU`) notification settings are modified temporarily. Original values are backed up locally to `%APPDATA%\FullFokus\dnd_backup.json` and restored automatically on exit or on the next launch after an unexpected termination.
+Starting with `v3.1.1`, Full Föküs does not modify Windows notification registry settings. The **Do Not Disturb** button opens the native Windows Notifications settings page (`ms-settings:notifications`). If an older `dnd_backup.json` from `v3.0.0` or `v3.1.0` exists, it is automatically restored and removed on startup.
