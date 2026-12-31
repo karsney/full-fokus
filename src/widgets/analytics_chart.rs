@@ -88,7 +88,7 @@ impl<Message> canvas::Program<Message> for AnalyticsChart {
         match event {
             Event::Mouse(mouse::Event::CursorMoved { .. }) => {
                 let count = self.buckets.len().max(1);
-                let left_pad = 42.0;
+                let left_pad = 66.0;
                 let right_pad = 12.0;
                 let chart_w = (bounds.width - left_pad - right_pad).max(1.0);
                 let slot_w = chart_w / count as f32;
@@ -140,7 +140,7 @@ impl<Message> canvas::Program<Message> for AnalyticsChart {
         let mut frame = Frame::new(renderer, bounds.size());
         let count = self.buckets.len().max(1);
 
-        let left_pad = 42.0;
+        let left_pad = 66.0;
         let right_pad = 12.0;
         let top_pad = 18.0;
         let bottom_pad = 28.0;
@@ -269,7 +269,7 @@ impl<Message> canvas::Program<Message> for AnalyticsChart {
             if let Some(bucket) = self.buckets.get(idx) {
                 let total = bucket.total_minutes();
                 let mut segs = bucket.segments.clone();
-                segs.sort_by(|a, b| b.minutes.cmp(&a.minutes));
+                segs.sort_by_key(|a| std::cmp::Reverse(a.minutes));
                 let visible_rows = segs.len().min(5);
 
                 let tip_w = 196.0;

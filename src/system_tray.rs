@@ -254,7 +254,7 @@ mod imp {
                     VK_SPACE as u32,
                 );
 
-                let mut hicon = LoadIconW(hinstance, 1usize as *const u16);
+                let mut hicon = LoadIconW(hinstance, std::ptr::dangling::<u16>());
                 if hicon == 0 {
                     hicon = LoadIconW(0, 32512usize as *const u16);
                 }

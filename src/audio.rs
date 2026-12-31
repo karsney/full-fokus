@@ -127,7 +127,7 @@ impl MixerSource {
     fn next_pink(&mut self, white: f32) -> f32 {
         self.b[0] = 0.99886 * self.b[0] + white * 0.0555179;
         self.b[1] = 0.99332 * self.b[1] + white * 0.0750759;
-        self.b[2] = 0.96900 * self.b[2] + white * 0.1538520;
+        self.b[2] = 0.96900 * self.b[2] + white * 0.153_852;
         self.b[3] = 0.86650 * self.b[3] + white * 0.3104856;
         self.b[4] = 0.55000 * self.b[4] + white * 0.5329522;
         self.b[5] = -0.7616 * self.b[5] - white * 0.0168980;
@@ -149,7 +149,7 @@ impl Iterator for MixerSource {
     type Item = f32;
 
     fn next(&mut self) -> Option<f32> {
-        if self.idx % 256 == 0 {
+        if self.idx.is_multiple_of(256) {
             if let Ok(guard) = self.levels.try_lock() {
                 if guard.muted {
                     self.target_rain = 0.0;

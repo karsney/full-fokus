@@ -1,5 +1,5 @@
 #define MyAppName "Full Föküs"
-#define MyAppVersion "3.1.3"
+#define MyAppVersion "3.1.4"
 #define MyAppPublisher "karsney"
 #define MyAppURL "https://github.com/karsney/full-fokus"
 #define MyAppExeName "FullFokus.exe"
@@ -17,7 +17,7 @@ DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
 OutputDir=..
-OutputBaseFilename=FullFokus-Setup-v3.1.3-windows-x64
+OutputBaseFilename=FullFokus-Setup-v{#MyAppVersion}-windows-x64
 SetupIconFile=..\assets\fullfokus.ico
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}

@@ -472,7 +472,7 @@ impl FullFokusApp {
 
     fn next_mode_after_focus(&self) -> Mode {
         let today_count = self.today_sessions().len() as u32;
-        if today_count > 0 && today_count % self.settings.long_break_interval == 0 {
+        if today_count > 0 && today_count.is_multiple_of(self.settings.long_break_interval) {
             Mode::LongBreak
         } else {
             Mode::ShortBreak
@@ -915,12 +915,12 @@ impl FullFokusApp {
                 self.finish_normal_phase(false);
             }
             Message::FinishFlowAndBreak => {
+                let overrun_secs = self.overrun_secs;
                 let total_focused = self
                     .session_elapsed_secs
-                    .max(self.mode_duration_secs(Mode::Focus) + self.overrun_secs);
+                    .max(self.mode_duration_secs(Mode::Focus) + overrun_secs);
                 self.session_elapsed_secs = total_focused;
                 let logged_min = ((total_focused / 60.0).round() as u32).max(1);
-                let fair_break_min = ((logged_min as f32 / 5.0).round() as u32).clamp(5, 30);
 
                 let color = self
                     .active_task()
@@ -944,11 +944,16 @@ impl FullFokusApp {
 
                 let next = self.next_mode_after_focus();
                 self.mode = next;
-                self.remaining_secs = if next == Mode::ShortBreak {
-                    fair_break_min as f64 * 60.0
-                } else {
-                    self.mode_duration_secs(next)
+                let break_min = match next {
+                    Mode::ShortBreak => {
+                        compute_flow_break_min(self.settings.short_break_min, overrun_secs, 45)
+                    }
+                    Mode::LongBreak => {
+                        compute_flow_break_min(self.settings.long_break_min, overrun_secs, 60)
+                    }
+                    Mode::Focus => self.settings.focus_min,
                 };
+                self.remaining_secs = break_min as f64 * 60.0;
 
                 if self.settings.auto_start {
                     self.is_running = true;
@@ -2688,7 +2693,7 @@ impl FullFokusApp {
                     color: subject_color(cidx, p.is_dark),
                 })
                 .collect();
-            list.sort_by(|a, b| b.minutes.cmp(&a.minutes));
+            list.sort_by_key(|a| std::cmp::Reverse(a.minutes));
             list
         };
 
@@ -2925,7 +2930,7 @@ impl FullFokusApp {
 
         let mut subj_sorted: Vec<(&str, u32, u8)> =
             by_subj.into_iter().map(|(n, (m, c))| (n, m, c)).collect();
-        subj_sorted.sort_by(|a, b| b.1.cmp(&a.1));
+        subj_sorted.sort_by_key(|a| std::cmp::Reverse(a.1));
 
         let top_kpi: Element<'_, Message> = match subj_sorted.first() {
             Some(&(name, mins, cidx)) => {
@@ -3734,6 +3739,13 @@ fn acquire_single_instance() -> bool {
     true
 }
 
+fn compute_flow_break_min(base_break_min: u32, overrun_secs: f64, max_break_min: u32) -> u32 {
+    let bonus = (overrun_secs.max(0.0) / 300.0).floor() as u32;
+    base_break_min
+        .saturating_add(bonus)
+        .min(max_break_min.max(base_break_min))
+}
+
 fn main() -> iced::Result {
     if !acquire_single_instance() {
         return Ok(());
@@ -3755,4 +3767,31 @@ fn main() -> iced::Result {
                 window::get_oldest().map(Message::WindowId),
             )
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compute_flow_break_min;
+
+    #[test]
+    fn flow_break_preserves_configured_base_for_short_overrun() {
+        assert_eq!(compute_flow_break_min(5, 0.0, 45), 5);
+        assert_eq!(compute_flow_break_min(5, 3.5, 45), 5);
+        assert_eq!(compute_flow_break_min(10, 4.0, 45), 10);
+        assert_eq!(compute_flow_break_min(15, 299.9, 60), 15);
+    }
+
+    #[test]
+    fn flow_break_adds_one_minute_per_five_extra_minutes() {
+        assert_eq!(compute_flow_break_min(5, 300.0, 45), 6);
+        assert_eq!(compute_flow_break_min(10, 600.0, 45), 12);
+        assert_eq!(compute_flow_break_min(15, 900.0, 60), 18);
+    }
+
+    #[test]
+    fn flow_break_respects_cap_and_negative_guard() {
+        assert_eq!(compute_flow_break_min(5, -20.0, 45), 5);
+        assert_eq!(compute_flow_break_min(10, 30_000.0, 45), 45);
+        assert_eq!(compute_flow_break_min(50, 600.0, 45), 50);
+    }
 }

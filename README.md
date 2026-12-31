@@ -60,7 +60,7 @@ Full Föküs is a fast, native desktop Pomodoro and flow timer designed for deep
 
 ### Timer and Flow Mode
 - **Focus, Short Break, and Long Break** cycles with configurable durations and long-break intervals.
-- **Flow mode**: continues counting past `00:00` (`+00:01`, `+00:02`...) instead of abruptly cutting off deep focus. When you switch to break, every extra 5 minutes of focus adds 1 minute to your short break.
+- **Flow mode**: continues counting up past `00:00` (`+00:01`, `+00:02`...) instead of abruptly cutting off deep focus. When you switch to break, your configured break duration is preserved and every extra 5 minutes of flow focus adds 1 bonus minute.
 - **Live pause saving**: pausing, resetting, switching modes, or closing the app saves elapsed minutes cleanly without duplicate records.
 - **Always-on-top Mini mode**: collapses into a compact `368 x 86` floating timer bar.
 - **Single-instance safety**: launching a second copy cleanly avoids conflicting timer state.
@@ -88,13 +88,13 @@ Grab the latest release from the **[Releases Page](https://github.com/karsney/fu
 
 | Package | File | Notes |
 | :--- | :--- | :--- |
-| **Installer (Recommended)** | `FullFokus-Setup-v3.1.3-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
+| **Installer (Recommended)** | `FullFokus-Setup-v3.1.4-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
 | **Portable** | `FullFokus.exe` | Single standalone executable that runs anywhere without installation. |
 
 Verify the downloaded file against `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.1.3-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.1.4-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Keyboard Shortcuts

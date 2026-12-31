@@ -2,6 +2,12 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.1.4 (2026-12-31)
+
+- Fixed Flow mode break calculation so transitioning to break always respects your configured short or long break duration and adds 1 bonus minute per full 5 minutes of extra flow focus (with unit tests).
+- Increased analytics chart left padding so Y-axis labels such as `2 h 30 min` render cleanly without clipping.
+- Refreshed the GitHub repository page with updated English screenshots, logo, and verified documentation (`README.md`, `SECURITY.md`).
+
 ## v3.1.3 (2026-12-31)
 
 - Seamless silent in-app updates: skips the language selector and Next > Install wizard (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP-`) and automatically relaunches **Full Föküs** once the update finishes.
