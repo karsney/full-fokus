@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -238,9 +239,11 @@ fun FocusScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = timeLabel,
-                    fontSize = 54.sp,
-                    fontWeight = FontWeight.Light,
-                    fontFeatureSettings = "tnum",
+                    style = TextStyle(
+                        fontSize = 54.sp,
+                        fontWeight = FontWeight.Light,
+                        fontFeatureSettings = "tnum"
+                    ),
                     color = if (timer.inOverrun) cs.primary else cs.onBackground
                 )
                 Spacer(modifier = Modifier.height(6.dp))
