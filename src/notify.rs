@@ -1,0 +1,182 @@
+#[cfg(windows)]
+use directories::ProjectDirs;
+#[cfg(windows)]
+use serde::{Deserialize, Serialize};
+#[cfg(windows)]
+use std::fs;
+#[cfg(windows)]
+use std::path::PathBuf;
+#[cfg(windows)]
+use winreg::enums::HKEY_CURRENT_USER;
+#[cfg(windows)]
+use winreg::RegKey;
+
+#[cfg(windows)]
+const PUSH_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\PushNotifications";
+#[cfg(windows)]
+const NOTIF_SETTINGS_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings";
+#[cfg(windows)]
+const VAL_TOAST_ENABLED: &str = "ToastEnabled";
+#[cfg(windows)]
+const VAL_NOC_TOASTS: &str = "NOC_GLOBAL_SETTING_TOASTS_ENABLED";
+#[cfg(windows)]
+const VAL_NOC_SOUND: &str = "NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND";
+
+#[cfg(windows)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct DndBackup {
+    toast_enabled: Option<u32>,
+    noc_toasts: Option<u32>,
+    noc_sound: Option<u32>,
+}
+
+#[cfg(windows)]
+fn backup_path() -> Option<PathBuf> {
+    let dirs = ProjectDirs::from("com", "fullfokus", "FullFokus")?;
+    Some(dirs.config_dir().join("dnd_backup.json"))
+}
+
+#[cfg(windows)]
+fn apply_backup(backup: &DndBackup) {
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    if let Ok((push_key, _)) = hkcu.create_subkey(PUSH_KEY) {
+        match backup.toast_enabled {
+            Some(v) => {
+                let _ = push_key.set_value(VAL_TOAST_ENABLED, &v);
+            }
+            None => {
+                let _ = push_key.delete_value(VAL_TOAST_ENABLED);
+            }
+        }
+    }
+    if let Ok((notif_key, _)) = hkcu.create_subkey(NOTIF_SETTINGS_KEY) {
+        match backup.noc_toasts {
+            Some(v) => {
+                let _ = notif_key.set_value(VAL_NOC_TOASTS, &v);
+            }
+            None => {
+                let _ = notif_key.delete_value(VAL_NOC_TOASTS);
+            }
+        }
+        match backup.noc_sound {
+            Some(v) => {
+                let _ = notif_key.set_value(VAL_NOC_SOUND, &v);
+            }
+            None => {
+                let _ = notif_key.delete_value(VAL_NOC_SOUND);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn write_backup(backup: &DndBackup) {
+    if let Some(path) = backup_path() {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(backup) {
+            let _ = fs::write(path, json);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn remove_backup() {
+    if let Some(path) = backup_path() {
+        let _ = fs::remove_file(path);
+    }
+}
+
+pub struct WindowsNotificationGuard {
+    muted: bool,
+    #[cfg(windows)]
+    backup: Option<DndBackup>,
+}
+
+impl Default for WindowsNotificationGuard {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl WindowsNotificationGuard {
+    pub fn new() -> Self {
+        Self {
+            muted: false,
+            #[cfg(windows)]
+            backup: None,
+        }
+    }
+
+    #[cfg(windows)]
+    pub fn recover_if_needed() {
+        let Some(path) = backup_path() else {
+            return;
+        };
+        if let Ok(raw) = fs::read_to_string(&path) {
+            if let Ok(backup) = serde_json::from_str::<DndBackup>(&raw) {
+                apply_backup(&backup);
+            }
+            let _ = fs::remove_file(path);
+        }
+    }
+
+    #[cfg(not(windows))]
+    pub fn recover_if_needed() {}
+
+    #[cfg(windows)]
+    pub fn set_muted(&mut self, mute: bool) -> bool {
+        if mute == self.muted {
+            return true;
+        }
+
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        let Ok((push_key, _)) = hkcu.create_subkey(PUSH_KEY) else {
+            return false;
+        };
+        let Ok((notif_key, _)) = hkcu.create_subkey(NOTIF_SETTINGS_KEY) else {
+            return false;
+        };
+
+        if mute {
+            let backup = DndBackup {
+                toast_enabled: push_key.get_value::<u32, _>(VAL_TOAST_ENABLED).ok(),
+                noc_toasts: notif_key.get_value::<u32, _>(VAL_NOC_TOASTS).ok(),
+                noc_sound: notif_key.get_value::<u32, _>(VAL_NOC_SOUND).ok(),
+            };
+            write_backup(&backup);
+
+            let ok1 = push_key.set_value(VAL_TOAST_ENABLED, &0u32).is_ok();
+            let ok2 = notif_key.set_value(VAL_NOC_TOASTS, &0u32).is_ok();
+            let ok3 = notif_key.set_value(VAL_NOC_SOUND, &0u32).is_ok();
+            if ok1 || ok2 || ok3 {
+                self.backup = Some(backup);
+                self.muted = true;
+                return true;
+            }
+            remove_backup();
+            false
+        } else {
+            if let Some(backup) = self.backup.take() {
+                apply_backup(&backup);
+            }
+            remove_backup();
+            self.muted = false;
+            true
+        }
+    }
+
+    #[cfg(not(windows))]
+    pub fn set_muted(&mut self, _mute: bool) -> bool {
+        false
+    }
+}
+
+impl Drop for WindowsNotificationGuard {
+    fn drop(&mut self) {
+        if self.muted {
+            let _ = self.set_muted(false);
+        }
+    }
+}
