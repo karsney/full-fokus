@@ -4,6 +4,7 @@ All notable changes to Full Föküs are documented here.
 
 ## v3.1.4 (2026-12-31)
 
+- Added the native Android edition (`FullFokus-Android-v3.1.4.apk`, Kotlin + Jetpack Compose + Material 3) with a background foreground timer service, native Android Do Not Disturb with automatic restoration, offline 3-channel ambient mixer, Tasks/Goals/Notes/Stats with 16-week heatmap, 6 themes, live TR/EN switching, JSON backup sharing, and automated GitHub Actions APK builds.
 - Fixed Flow mode break calculation so transitioning to break always respects your configured short or long break duration and adds 1 bonus minute per full 5 minutes of extra flow focus (with unit tests).
 - Increased analytics chart left padding so Y-axis labels such as `2 h 30 min` render cleanly without clipping.
 - Refreshed the GitHub repository page with updated English screenshots, logo, and verified documentation (`README.md`, `SECURITY.md`).

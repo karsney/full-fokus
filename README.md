@@ -4,12 +4,13 @@
 
   # Full Föküs
 
-  **A minimalist, offline-first native Windows focus timer built with Rust.**
+  **A minimalist, offline-first native focus timer for Windows and Android.**
 
   [![Latest Release](https://img.shields.io/github/v/release/karsney/full-fokus?style=flat-square&color=E5463E)](https://github.com/karsney/full-fokus/releases/latest)
   [![Downloads](https://img.shields.io/github/downloads/karsney/full-fokus/total?style=flat-square&color=3B82F6)](https://github.com/karsney/full-fokus/releases)
-  [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1F2937?style=flat-square)](#download-and-installation)
-  [![Built with Rust](https://img.shields.io/badge/built%20with-Rust%20%2B%20iced-CE422B?style=flat-square)](#build-from-source)
+  [![Android Build](https://img.shields.io/github/actions/workflow/status/karsney/full-fokus/android.yml?style=flat-square&label=Android%20APK)](https://github.com/karsney/full-fokus/actions/workflows/android.yml)
+  [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%26%20Android%208%2B-1F2937?style=flat-square)](#download-and-installation)
+  [![Tech](https://img.shields.io/badge/tech-Rust%20%2B%20Kotlin-CE422B?style=flat-square)](#build-from-source)
   [![License](https://img.shields.io/github/license/karsney/full-fokus?style=flat-square&color=2E7D32)](LICENSE)
 
   <p>
@@ -30,12 +31,12 @@
 
 ## Overview
 
-Full Föküs is a fast, native desktop Pomodoro and flow timer designed for deep, uninterrupted work. It runs completely locally without accounts, ads, cloud sync, or browser overhead.
+Full Föküs is a fast, native Pomodoro and flow timer designed for deep, uninterrupted work on both Windows and Android. It runs completely locally without accounts, ads, cloud sync, or browser overhead.
 
 | Principle | What it means |
 | :--- | :--- |
-| **Native Rust** | Compiled directly to a single Windows executable using `iced` and `rodio` with 4x MSAA rendering and low resource usage. |
-| **Offline and Private** | All tasks, goals, notes, and focus history stay on your machine with zero telemetry or tracking. |
+| **Native Speed** | Built directly in Rust (`iced` and `rodio`) on Windows and Kotlin (Jetpack Compose and Material 3) on Android with low resource usage. |
+| **Offline and Private** | All tasks, goals, notes, and focus history stay on your device with zero telemetry or tracking. |
 | **Flow Mode** | Keeps counting up past `00:00` when you are in the zone, logs every extra minute, and scales your next break fairly. |
 | **Calm Interface** | Custom frameless window, dynamic panel-aware centering, and 6 balanced themes with instant English and Turkish switching. |
 
@@ -82,6 +83,12 @@ Full Föküs is a fast, native desktop Pomodoro and flow timer designed for deep
 - **In-app updates**: checks GitHub Releases on startup (optional toggle in Settings) and supports silent one-click updates with the installer.
 - **6 themes and bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, and Forest; live switching between English (`EN`) and Turkish (`TR`).
 
+### Android App Highlights
+- **Background countdown service**: keeps timing accurately when the screen is locked, with live notification controls (`Pause / Resume`, `Take break`, `Stop`).
+- **Native Android Do Not Disturb**: silences notifications automatically during active focus sessions (once granted notification policy access) and restores your previous filter on pause or break.
+- **Offline ambient mixer**: pure-Kotlin `AudioTrack` synthesizer for Rain, Brown noise, and Room ambience plus distinct completion chimes.
+- **Material 3 navigation**: 4-tab layout (`Focus`, `Tasks`, `Stats`, `Settings`) with edge-to-edge support, haptic feedback, 16-week activity heatmap, all 6 themes, live `TR / EN`, and JSON backup sharing.
+
 ## Download and Installation
 
 Grab the latest release from the **[Releases Page](https://github.com/karsney/full-fokus/releases/latest)**.
@@ -123,11 +130,22 @@ cargo +stable-x86_64-pc-windows-gnu build --release
 
 To build the Windows installer, compile `installer/FullFokus.iss` with Inno Setup 6.
 
+### Android
+
+Requires JDK 17, Gradle 8.11+, and the Android SDK (API 35).
+
+```sh
+gradle -p android testDebugUnitTest assembleDebug
+```
+
+The debug APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`. Prebuilt APKs are also compiled automatically via GitHub Actions.
+
 ## Windows Do Not Disturb, SmartScreen, and Privacy
 
 - **Windows Do Not Disturb**: modern Windows 11 builds restrict unpackaged desktop apps from toggling system Do Not Disturb programmatically. Full Föküs does not alter your Windows notification registry settings. Instead, the **Do Not Disturb** button opens **Settings > System > Notifications** (`ms-settings:notifications`) so you can toggle native Do Not Disturb directly (or use `Win+A` in Quick Settings). Users upgrading from `v3.0.0` or `v3.1.0` are automatically checked once on startup to restore any legacy `dnd_backup.json`.
 - **SmartScreen notice**: prebuilt release binaries are currently unsigned, so Microsoft Defender SmartScreen may display an unrecognized publisher warning on first launch. Always download from the official GitHub Releases page, verify `SHA256SUMS.txt`, or compile from source.
-- **Local storage and privacy**: all user data is stored locally in `%APPDATA%\FullFokus\FullFokus\config\state_v2.json`. There is zero telemetry, analytics, or account requirement. The only optional network request checks `api.github.com/repos/karsney/full-fokus/releases/latest` for updates and can be disabled in Settings.
+- **Android privacy and Do Not Disturb**: the Android app sets `android:allowBackup="false"` and stores data strictly inside app-private storage (`state_v2.json`) with optional manual JSON sharing. Do Not Disturb access is only requested when you turn on Do Not Disturb features.
+- **Local storage and privacy**: all Windows user data is stored locally in `%APPDATA%\FullFokus\FullFokus\config\state_v2.json`. There is zero telemetry, analytics, or account requirement. The only optional network request on Windows checks `api.github.com/repos/karsney/full-fokus/releases/latest` for updates and can be disabled in Settings.
 
 ## License and Notice
 
