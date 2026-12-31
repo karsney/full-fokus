@@ -12,16 +12,18 @@ pub enum ThemeId {
     Buz,
     Komur,
     Orman,
+    Kar,
 }
 
 impl ThemeId {
-    pub const ALL: [ThemeId; 6] = [
+    pub const ALL: [ThemeId; 7] = [
         ThemeId::Lav,
         ThemeId::Kagit,
         ThemeId::Keten,
         ThemeId::Buz,
         ThemeId::Komur,
         ThemeId::Orman,
+        ThemeId::Kar,
     ];
 
     pub fn label(self, s: Strings) -> &'static str {
@@ -32,6 +34,7 @@ impl ThemeId {
             ThemeId::Buz => s.theme_buz,
             ThemeId::Komur => s.theme_komur,
             ThemeId::Orman => s.theme_orman,
+            ThemeId::Kar => s.theme_kar,
         }
     }
 
@@ -43,6 +46,7 @@ impl ThemeId {
             ThemeId::Buz => [43, 92, 230],
             ThemeId::Komur => [227, 114, 80],
             ThemeId::Orman => [95, 168, 133],
+            ThemeId::Kar => [124, 196, 250],
         }
     }
 
@@ -142,6 +146,22 @@ impl ThemeId {
                 ink_hover: hex(0xDCE4DC),
                 ink_text: hex(0x171F1C),
                 shadow: rgba(0x000000, 0.30),
+                is_dark: true,
+            },
+            ThemeId::Kar => Palette {
+                bg: hex(0x141B26),
+                surface: hex(0x1C2534),
+                soft: hex(0x253246),
+                soft_hover: hex(0x2F3F57),
+                text: hex(0xF2F6FA),
+                muted: hex(0x96A8BE),
+                accent: hex(0x7CC4FA),
+                accent_hover: hex(0x94D1FC),
+                accent_soft: rgba(0x7CC4FA, 0.16),
+                ink: hex(0xF2F6FA),
+                ink_hover: hex(0xDCE6F2),
+                ink_text: hex(0x141B26),
+                shadow: rgba(0x000000, 0.34),
                 is_dark: true,
             },
         }

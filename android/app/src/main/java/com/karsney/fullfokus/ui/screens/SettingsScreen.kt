@@ -98,8 +98,8 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(strings.settingsTheme, style = MaterialTheme.typography.titleMedium)
-                val chunks = ThemeId.entries.chunked(3)
-                chunks.forEach { rowItems ->
+                val baseThemes = ThemeId.entries.filter { it != ThemeId.KAR }.chunked(3)
+                baseThemes.forEach { rowItems ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -142,6 +142,50 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                    }
+                }
+
+                val (snowBg, snowAccent) = themePreviewPair(ThemeId.KAR)
+                val snowSelected = st.theme == ThemeId.KAR
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (snowSelected) cs.primaryContainer else cs.surfaceContainerHigh,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (snowSelected) Modifier.border(1.5.dp, cs.primary, RoundedCornerShape(14.dp))
+                            else Modifier
+                        )
+                        .clickable { onSetTheme(ThemeId.KAR) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(16.dp)
+                                .clip(CircleShape)
+                                .background(snowBg)
+                                .border(1.dp, cs.outlineVariant, CircleShape)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(16.dp)
+                                .clip(CircleShape)
+                                .background(snowAccent)
+                        )
+                        Text(
+                            strings.themeName(ThemeId.KAR),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            strings.animatedTag,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant
+                        )
                     }
                 }
             }

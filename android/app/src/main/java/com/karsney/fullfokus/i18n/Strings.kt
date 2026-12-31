@@ -104,6 +104,7 @@ data class AppStrings(
     val notifFocusDoneTitle: String,
     val notifBreakDoneTitle: String,
     val notifStop: String,
+    val animatedTag: String,
     val themeName: (ThemeId) -> String,
     val weekdaysShort: List<String>
 )
@@ -210,6 +211,7 @@ fun stringsFor(lang: AppLang): AppStrings = when (lang) {
         notifFocusDoneTitle = "Çalışma tamamlandı",
         notifBreakDoneTitle = "Mola bitti",
         notifStop = "Durdur",
+        animatedTag = "Animasyonlu",
         themeName = { id ->
             when (id) {
                 ThemeId.LAV -> "Lav"
@@ -218,6 +220,7 @@ fun stringsFor(lang: AppLang): AppStrings = when (lang) {
                 ThemeId.BUZ -> "Buz"
                 ThemeId.KOMUR -> "Kömür"
                 ThemeId.ORMAN -> "Orman"
+                ThemeId.KAR -> "Kar"
             }
         },
         weekdaysShort = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
@@ -324,6 +327,7 @@ fun stringsFor(lang: AppLang): AppStrings = when (lang) {
         notifFocusDoneTitle = "Focus session finished",
         notifBreakDoneTitle = "Break finished",
         notifStop = "Stop",
+        animatedTag = "Animated",
         themeName = { id ->
             when (id) {
                 ThemeId.LAV -> "Lava"
@@ -332,6 +336,7 @@ fun stringsFor(lang: AppLang): AppStrings = when (lang) {
                 ThemeId.BUZ -> "Ice"
                 ThemeId.KOMUR -> "Charcoal"
                 ThemeId.ORMAN -> "Forest"
+                ThemeId.KAR -> "Snow"
             }
         },
         weekdaysShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")

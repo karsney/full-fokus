@@ -2,6 +2,11 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.2.0 (2027-01-01)
+
+- Added the animated New Year Winter theme (**Snow** / **Kar**) on both Windows (Rust `iced`) and Android (Kotlin + Jetpack Compose). Features a calm midnight navy palette, 3-layer parallax falling snow, periodic swirling breeze gusts, rotating 6-ray crystal glints on near flakes, and soft translucent bottom snowdrifts.
+- Runs at ~30 fps only when the Snow theme is active, with zero overhead on all other 6 themes.
+
 ## v3.1.4 (2026-12-31)
 
 - Added the native Android edition (`FullFokus-Android-v3.1.4.apk`, Kotlin + Jetpack Compose + Material 3) with a background foreground timer service, native Android Do Not Disturb with automatic restoration, offline 3-channel ambient mixer, Tasks/Goals/Notes/Stats with 16-week heatmap, 6 themes, live TR/EN switching, JSON backup sharing, and automated GitHub Actions APK builds.

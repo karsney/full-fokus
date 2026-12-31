@@ -38,21 +38,26 @@ Full Föküs is a fast, native Pomodoro and flow timer designed for deep, uninte
 | **Native Speed** | Built directly in Rust (`iced` and `rodio`) on Windows and Kotlin (Jetpack Compose and Material 3) on Android with low resource usage. |
 | **Offline and Private** | All tasks, goals, notes, and focus history stay on your device with zero telemetry or tracking. |
 | **Flow Mode** | Keeps counting up past `00:00` when you are in the zone, logs every extra minute, and scales your next break fairly. |
-| **Calm Interface** | Custom frameless window, dynamic panel-aware centering, and 6 balanced themes with instant English and Turkish switching. |
+| **Calm Interface** | Custom frameless window, dynamic panel-aware centering, and 7 balanced themes (including animated Winter Snow) with instant English and Turkish switching. |
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <img src="assets/screenshot-analytics.png" alt="Full Föküs analytics view with stacked bar chart and subject breakdown">
       <br>
-      <sub><strong>Analytics and Records</strong> (Day, Week, Month, Year views with 52-week heatmap)</sub>
+      <sub><strong>Analytics</strong> (Day, Week, Month, Year)</sub>
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <img src="assets/screenshot-light.png" alt="Full Föküs main screen in Paper light theme">
       <br>
-      <sub><strong>Paper Light Theme</strong> (one of 6 built-in themes with live switching)</sub>
+      <sub><strong>Paper Light</strong> (clean daylight mode)</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/screenshot-winter.png" alt="Full Föküs animated Winter Snow theme">
+      <br>
+      <sub><strong>Snow (Animated)</strong> (parallax winter theme)</sub>
     </td>
   </tr>
 </table>
@@ -81,13 +86,13 @@ Full Föküs is a fast, native Pomodoro and flow timer designed for deep, uninte
 - **Distinct completion chimes**: separate audio cues for focus completion and break completion, with a test button in Settings.
 - **System tray and global hotkey**: live countdown tooltip, tray context menu (`Show / Hide`, `Start / Pause`, `Exit`), and global `Ctrl+Alt+Space` toggle from any application.
 - **In-app updates**: checks GitHub Releases on startup (optional toggle in Settings) and supports silent one-click updates with the installer.
-- **6 themes and bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, and Forest; live switching between English (`EN`) and Turkish (`TR`).
+- **7 themes and bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, Forest, and animated Snow (New Year winter theme with parallax drifting snow, swirling gusts, crystal glints, and soft snowdrifts); live switching between English (`EN`) and Turkish (`TR`).
 
 ### Android App Highlights
 - **Background countdown service**: keeps timing accurately when the screen is locked, with live notification controls (`Pause / Resume`, `Take break`, `Stop`).
 - **Native Android Do Not Disturb**: silences notifications automatically during active focus sessions (once granted notification policy access) and restores your previous filter on pause or break.
 - **Offline ambient mixer**: pure-Kotlin `AudioTrack` synthesizer for Rain, Brown noise, and Room ambience plus distinct completion chimes.
-- **Material 3 navigation**: 4-tab layout (`Focus`, `Tasks`, `Stats`, `Settings`) with edge-to-edge support, haptic feedback, 16-week activity heatmap, all 6 themes, live `TR / EN`, and JSON backup sharing.
+- **Material 3 navigation**: 4-tab layout (`Focus`, `Tasks`, `Stats`, `Settings`) with edge-to-edge support, haptic feedback, 16-week activity heatmap, all 7 themes (including animated Snow), live `TR / EN`, and JSON backup sharing.
 
 ## Download and Installation
 
@@ -95,14 +100,14 @@ Grab the latest release from the **[Releases Page](https://github.com/karsney/fu
 
 | Package | File | Notes |
 | :--- | :--- | :--- |
-| **Windows Installer (Recommended)** | `FullFokus-Setup-v3.1.4-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
+| **Windows Installer (Recommended)** | `FullFokus-Setup-v3.2.0-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
 | **Windows Portable** | `FullFokus.exe` | Single standalone executable that runs anywhere without installation. |
-| **Android (APK)** | `FullFokus-Android-v3.1.4.apk` | Native Kotlin + Jetpack Compose app (Android 8.0+) with background countdown notification, real Do Not Disturb integration, offline ambient mixer, 6 themes, and TR/EN UI. |
+| **Android (APK)** | `FullFokus-Android-v3.2.0.apk` | Native Kotlin + Jetpack Compose app (Android 8.0+) with background countdown notification, real Do Not Disturb integration, offline ambient mixer, 7 themes, and TR/EN UI. |
 
 Verify the downloaded file against `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.1.4-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.2.0-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Keyboard Shortcuts

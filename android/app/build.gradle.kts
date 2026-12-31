@@ -12,8 +12,8 @@ android {
         applicationId = "com.karsney.fullfokus"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "3.1.4"
+        versionCode = 2
+        versionName = "3.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

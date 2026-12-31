@@ -153,6 +153,8 @@ pub struct Strings {
     pub theme_buz: &'static str,
     pub theme_komur: &'static str,
     pub theme_orman: &'static str,
+    pub theme_kar: &'static str,
+    pub theme_animated_tag: &'static str,
 }
 
 impl Strings {
@@ -297,6 +299,8 @@ impl Strings {
         theme_buz: "Buz",
         theme_komur: "Kömür",
         theme_orman: "Orman",
+        theme_kar: "Kar",
+        theme_animated_tag: "Animasyonlu",
     };
 
     pub const EN: Strings = Strings {
@@ -440,5 +444,7 @@ impl Strings {
         theme_buz: "Ice",
         theme_komur: "Charcoal",
         theme_orman: "Forest",
+        theme_kar: "Snow",
+        theme_animated_tag: "Animated",
     };
 }

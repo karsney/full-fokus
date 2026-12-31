@@ -35,6 +35,7 @@ use updater::{UpdateEvent, UpdateInfo, CURRENT_VERSION};
 use widgets::analytics_chart::{AnalyticsChart, ChartBucket, ChartSegment};
 use widgets::dial::FocusDial;
 use widgets::heatmap::{ActivityHeatmap, HeatmapDay};
+use widgets::snow::SnowField;
 
 const MAIN_SIZE: Size = Size::new(1120.0, 740.0);
 const MINI_SIZE: Size = Size::new(368.0, 86.0);
@@ -116,6 +117,7 @@ enum Message {
 
     Tick,
     TrayPoll,
+    SnowTick,
     ToastTick,
     DismissToast,
     EscapePressed,
@@ -238,6 +240,7 @@ struct FullFokusApp {
     available_update: Option<UpdateInfo>,
     update_downloading: bool,
     manual_check_pending: bool,
+    snow_time: f32,
 }
 
 impl FullFokusApp {
@@ -303,6 +306,7 @@ impl FullFokusApp {
             available_update: None,
             update_downloading: false,
             manual_check_pending: false,
+            snow_time: 0.0,
         }
     }
 
@@ -799,6 +803,9 @@ impl FullFokusApp {
                         }
                     }
                 }
+            }
+            Message::SnowTick => {
+                self.snow_time = (self.snow_time + 0.033) % 3600.0;
             }
             Message::Tick => {
                 if !self.is_running {
@@ -1425,6 +1432,9 @@ impl FullFokusApp {
         if self.toast.is_some() {
             subs.push(iced::time::every(Duration::from_millis(400)).map(|_| Message::ToastTick));
         }
+        if self.settings.theme == ThemeId::Kar && !self.mini_mode {
+            subs.push(iced::time::every(Duration::from_millis(33)).map(|_| Message::SnowTick));
+        }
 
         Subscription::batch(subs)
     }
@@ -1445,15 +1455,26 @@ impl FullFokusApp {
             View::Settings => self.view_settings(p, s),
         };
 
-        let base = container(
-            column![titlebar, body]
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .padding([14, 22]),
-        )
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .style(move |_| theme::page_container(p));
+        let content = column![titlebar, body]
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .padding([14, 22]);
+
+        let inner_base: Element<'_, Message> = if self.settings.theme == ThemeId::Kar {
+            let snow_layer = canvas(SnowField {
+                time_secs: self.snow_time,
+            })
+            .width(Length::Fill)
+            .height(Length::Fill);
+            stack![snow_layer, content].into()
+        } else {
+            content.into()
+        };
+
+        let base = container(inner_base)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(move |_| theme::page_container(p));
 
         let mut layers: Vec<Element<'_, Message>> = vec![base.into()];
 
@@ -3341,6 +3362,26 @@ impl FullFokusApp {
             .into()
         };
 
+        let snow_tp = ThemeId::Kar.palette();
+        let snow_active = self.settings.theme == ThemeId::Kar;
+        let snow_chip: Element<'_, Message> = button(
+            row![
+                small_dot(snow_tp.bg, 14.0),
+                small_dot(snow_tp.accent, 14.0),
+                Space::with_width(6),
+                text(ThemeId::Kar.label(s)).size(12).color(p.text),
+                Space::with_width(Length::Fill),
+                text(s.theme_animated_tag).size(11).color(p.muted),
+            ]
+            .spacing(5)
+            .align_y(Vertical::Center),
+        )
+        .padding([10, 14])
+        .width(Length::Fill)
+        .style(theme::theme_chip_button(p, snow_active))
+        .on_press(Message::SetTheme(ThemeId::Kar))
+        .into();
+
         let theme_chips = column![
             row![
                 theme_chip(ThemeId::ALL[0]),
@@ -3354,6 +3395,7 @@ impl FullFokusApp {
                 theme_chip(ThemeId::ALL[5]),
             ]
             .spacing(8),
+            snow_chip,
         ]
         .spacing(8);
 

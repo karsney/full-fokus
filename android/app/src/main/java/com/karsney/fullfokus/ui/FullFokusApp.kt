@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karsney.fullfokus.i18n.stringsFor
+import com.karsney.fullfokus.model.ThemeId
+import com.karsney.fullfokus.ui.components.SnowOverlay
 import com.karsney.fullfokus.ui.screens.FocusScreen
 import com.karsney.fullfokus.ui.screens.SettingsScreen
 import com.karsney.fullfokus.ui.screens.StatsScreen
@@ -126,6 +128,9 @@ fun FullFokusApp(viewModel: FocusViewModel) {
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+                if (state.settings.theme == ThemeId.KAR) {
+                    SnowOverlay(modifier = Modifier.fillMaxSize())
+                }
                 when (currentDest) {
                     AppDest.FOCUS -> FocusScreen(
                         state = state,

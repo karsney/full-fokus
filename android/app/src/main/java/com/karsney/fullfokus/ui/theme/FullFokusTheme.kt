@@ -44,6 +44,7 @@ fun themePreviewPair(themeId: ThemeId): Pair<Color, Color> = when (themeId) {
     ThemeId.BUZ -> Color(0xFFF3F5F8) to Color(0xFF2B5CE6)
     ThemeId.KOMUR -> Color(0xFF1C1D22) to Color(0xFFE37250)
     ThemeId.ORMAN -> Color(0xFF171F1C) to Color(0xFF5FA885)
+    ThemeId.KAR -> Color(0xFF141B26) to Color(0xFF7CC4FA)
 }
 
 private fun colorSchemeFor(themeId: ThemeId): ColorScheme = when (themeId) {
@@ -201,6 +202,32 @@ private fun colorSchemeFor(themeId: ThemeId): ColorScheme = when (themeId) {
         outlineVariant = Color(0xFF26332D),
         error = Color(0xFFEF6C65),
         onError = Color(0xFF171F1C)
+    )
+
+    ThemeId.KAR -> darkColorScheme(
+        primary = Color(0xFF7CC4FA),
+        onPrimary = Color(0xFF0E1D2E),
+        primaryContainer = Color(0xFF1E3349),
+        onPrimaryContainer = Color(0xFFD4ECFF),
+        secondary = Color(0xFFF2F6FA),
+        onSecondary = Color(0xFF141B26),
+        secondaryContainer = Color(0xFF253246),
+        onSecondaryContainer = Color(0xFFF2F6FA),
+        background = Color(0xFF141B26),
+        onBackground = Color(0xFFF2F6FA),
+        surface = Color(0xFF141B26),
+        onSurface = Color(0xFFF2F6FA),
+        surfaceVariant = Color(0xFF253246),
+        onSurfaceVariant = Color(0xFF96A8BE),
+        surfaceContainerLowest = Color(0xFF10161F),
+        surfaceContainerLow = Color(0xFF18202D),
+        surfaceContainer = Color(0xFF1C2534),
+        surfaceContainerHigh = Color(0xFF253246),
+        surfaceContainerHighest = Color(0xFF2F3F57),
+        outline = Color(0xFF3D516E),
+        outlineVariant = Color(0xFF243144),
+        error = Color(0xFFEF6C65),
+        onError = Color(0xFF141B26)
     )
 }
 

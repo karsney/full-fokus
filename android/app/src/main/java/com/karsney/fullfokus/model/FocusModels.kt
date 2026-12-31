@@ -21,11 +21,12 @@ enum class ThemeId(val storageName: String) {
     KETEN("Keten"),
     BUZ("Buz"),
     KOMUR("Komur"),
-    ORMAN("Orman");
+    ORMAN("Orman"),
+    KAR("Kar");
 
     val isDark: Boolean
         get() = when (this) {
-            LAV, KOMUR, ORMAN -> true
+            LAV, KOMUR, ORMAN, KAR -> true
             KAGIT, KETEN, BUZ -> false
         }
 
