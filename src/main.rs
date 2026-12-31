@@ -10,7 +10,7 @@ mod theme;
 mod updater;
 mod widgets;
 
-use audio::{AudioEngine, MixerLevels};
+use audio::{AudioEngine, ChimeKind, MixerLevels};
 use chrono::{Datelike, Duration as ChronoDuration, Local, NaiveDate};
 use i18n::{Lang, Strings};
 use iced::alignment::{Horizontal, Vertical};
@@ -179,6 +179,7 @@ enum Message {
     ToggleFlowMode(bool),
     ToggleAutoStart(bool),
     ToggleChime(bool),
+    TestChime,
 
     BackupJson,
     ExportCsv,
@@ -518,7 +519,12 @@ impl FullFokusApp {
         self.last_tick = None;
 
         if natural && self.settings.chime_enabled {
-            self.audio.play_chime();
+            let kind = if self.mode == Mode::Focus {
+                ChimeKind::FocusDone
+            } else {
+                ChimeKind::BreakDone
+            };
+            self.audio.play_chime(kind);
         }
 
         let next = if self.mode == Mode::Focus {
@@ -819,7 +825,7 @@ impl FullFokusApp {
                             self.overrun_secs = (-self.remaining_secs).max(0.0);
                             self.remaining_secs = 0.0;
                             if self.settings.chime_enabled {
-                                self.audio.play_chime();
+                                self.audio.play_chime(ChimeKind::FocusDone);
                             }
                             self.show_toast(
                                 s.toast_flow_started,
@@ -1355,6 +1361,9 @@ impl FullFokusApp {
             Message::ToggleChime(v) => {
                 self.settings.chime_enabled = v;
                 self.persist();
+            }
+            Message::TestChime => {
+                self.audio.play_chime(ChimeKind::FocusDone);
             }
             Message::BackupJson => match export_backup_json(&self.snapshot_state()) {
                 Ok(_) => self.show_toast(s.toast_backup_ok, Some(self.settings.theme.palette().accent)),
@@ -3394,10 +3403,25 @@ impl FullFokusApp {
         ]
         .spacing(8);
 
+        let chime_row = row![
+            text(s.chime_label).size(13).color(p.text),
+            Space::with_width(Length::Fill),
+            button(text(s.test_sound_btn).size(11))
+                .padding([4, 10])
+                .style(theme::secondary_button(p))
+                .on_press(Message::TestChime),
+            Space::with_width(8),
+            toggler(self.settings.chime_enabled)
+                .on_toggle(Message::ToggleChime)
+                .size(20.0)
+                .style(theme::modern_toggler(p)),
+        ]
+        .align_y(Vertical::Center);
+
         let toggles = column![
             toggle_row(p, s.flow_mode_label, self.settings.flow_mode, Message::ToggleFlowMode),
             toggle_row(p, s.auto_start_label, self.settings.auto_start, Message::ToggleAutoStart),
-            toggle_row(p, s.chime_label, self.settings.chime_enabled, Message::ToggleChime),
+            chime_row,
             toggle_row(
                 p,
                 s.update_check_label,

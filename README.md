@@ -10,13 +10,13 @@ Türkçe: Sade, tamamen çevrimdışı çalışan, Rust ile geliştirilmiş yere
 
 Download from the latest release: https://github.com/karsney/full-fokus/releases/latest
 
-- **Installer (recommended):** `FullFokus-Setup-v3.1.1-windows-x64.exe` (`Next > Install` wizard, clean `Full Föküs` Control Panel entry, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
+- **Installer (recommended):** `FullFokus-Setup-v3.1.2-windows-x64.exe` (`Next > Install` wizard, clean `Full Föküs` Control Panel entry, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
 - **Portable:** `FullFokus.exe` (single standalone executable, run anywhere without installing)
 
 Verify file integrity against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.1.1-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.1.2-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Features

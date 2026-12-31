@@ -2,6 +2,11 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.1.2 (2026-12-31)
+
+- Upgraded completion chimes: crisp ascending 4-note chord (`C5-E5-G5-C6`) when a focus session finishes, distinct brisk 2-note cue (`G5-C6`) when a break ends, and higher clarity over ambient sounds.
+- Added a **Test** button next to the chime toggle in Settings to preview the alert immediately.
+
 ## v3.1.1 (2026-12-31)
 
 - Replaced the registry-based notification mute toggle (which Windows 11 Build 26300 does not enforce immediately) with a reliable 1-click **Do Not Disturb** button that opens native Windows Notifications settings (`ms-settings:notifications`).

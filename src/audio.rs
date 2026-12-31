@@ -13,16 +13,22 @@ pub struct MixerLevels {
     pub muted: bool,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum ChimeKind {
+    FocusDone,
+    BreakDone,
+}
+
 pub struct AudioEngine {
     levels: Arc<Mutex<MixerLevels>>,
-    chime_tx: std::sync::mpsc::Sender<()>,
+    chime_tx: std::sync::mpsc::Sender<ChimeKind>,
 }
 
 impl AudioEngine {
     pub fn new(initial: MixerLevels) -> Self {
         let levels = Arc::new(Mutex::new(initial));
         let thread_levels = Arc::clone(&levels);
-        let (chime_tx, chime_rx) = std::sync::mpsc::channel::<()>();
+        let (chime_tx, chime_rx) = std::sync::mpsc::channel::<ChimeKind>();
 
         thread::spawn(move || {
             let Ok((_stream, handle)) = OutputStream::try_default() else {
@@ -32,10 +38,10 @@ impl AudioEngine {
                 sink.append(MixerSource::new(thread_levels));
                 sink.play();
 
-                while chime_rx.recv().is_ok() {
+                while let Ok(kind) = chime_rx.recv() {
                     if let Ok(chime_sink) = Sink::try_new(&handle) {
-                        chime_sink.set_volume(0.55);
-                        chime_sink.append(ChimeSource::new());
+                        chime_sink.set_volume(0.88);
+                        chime_sink.append(ChimeSource::new(kind));
                         chime_sink.detach();
                     }
                 }
@@ -55,8 +61,8 @@ impl AudioEngine {
         }
     }
 
-    pub fn play_chime(&self) {
-        let _ = self.chime_tx.send(());
+    pub fn play_chime(&self, kind: ChimeKind) {
+        let _ = self.chime_tx.send(kind);
     }
 }
 
@@ -221,28 +227,35 @@ impl Source for MixerSource {
 }
 
 struct ChimeSource {
+    kind: ChimeKind,
     idx: u64,
     total: u64,
 }
 
 impl ChimeSource {
-    fn new() -> Self {
+    fn new(kind: ChimeKind) -> Self {
+        let dur_secs = match kind {
+            ChimeKind::FocusDone => 2.35,
+            ChimeKind::BreakDone => 1.45,
+        };
         Self {
+            kind,
             idx: 0,
-            total: (SAMPLE_RATE as f32 * 2.1) as u64,
+            total: (SAMPLE_RATE as f32 * dur_secs) as u64,
         }
     }
 
-    fn bell_note(t: f32, start: f32, freq: f32, peak: f32, decay: f32) -> f32 {
+    fn bell_note(t: f32, start: f32, freq: f32, peak: f32, attack_s: f32, decay: f32) -> f32 {
         if t < start {
             return 0.0;
         }
         let dt = t - start;
-        let attack = (dt / 0.022).min(1.0);
+        let attack = (dt / attack_s).min(1.0);
         let env = attack * (-dt / decay).exp();
-        let f = (dt * freq * std::f32::consts::TAU).sin();
-        let h = (dt * freq * 2.0 * std::f32::consts::TAU).sin() * 0.14;
-        (f + h) * env * peak
+        let f1 = (dt * freq * std::f32::consts::TAU).sin();
+        let f2 = (dt * freq * 2.0 * std::f32::consts::TAU).sin() * 0.24;
+        let f3 = (dt * freq * 3.0 * std::f32::consts::TAU).sin() * 0.08;
+        (f1 + f2 + f3) * env * peak
     }
 }
 
@@ -256,9 +269,23 @@ impl Iterator for ChimeSource {
         let t = self.idx as f32 / SAMPLE_RATE as f32;
         self.idx += 1;
 
-        let n1 = Self::bell_note(t, 0.0, 440.0, 0.30, 0.55);
-        let n2 = Self::bell_note(t, 0.19, 659.25, 0.24, 0.72);
-        Some((n1 + n2).clamp(-0.9, 0.9))
+        let out = match self.kind {
+            ChimeKind::FocusDone => {
+                // Distinct ascending C5 -> E5 -> G5 -> C6 resonant completion chime
+                let n1 = Self::bell_note(t, 0.00, 523.25, 0.30, 0.008, 0.42);
+                let n2 = Self::bell_note(t, 0.14, 659.25, 0.28, 0.008, 0.46);
+                let n3 = Self::bell_note(t, 0.28, 783.99, 0.28, 0.008, 0.52);
+                let n4 = Self::bell_note(t, 0.44, 1046.50, 0.26, 0.008, 0.72);
+                n1 + n2 + n3 + n4
+            }
+            ChimeKind::BreakDone => {
+                // Crisp, brisk two-pulse G5 -> C6 cue so break end sounds clearly different
+                let n1 = Self::bell_note(t, 0.00, 783.99, 0.30, 0.006, 0.28);
+                let n2 = Self::bell_note(t, 0.22, 1046.50, 0.32, 0.006, 0.45);
+                n1 + n2
+            }
+        };
+        Some(out.clamp(-0.92, 0.92))
     }
 }
 
@@ -276,6 +303,9 @@ impl Source for ChimeSource {
     }
 
     fn total_duration(&self) -> Option<Duration> {
-        Some(Duration::from_secs_f32(2.1))
+        Some(Duration::from_secs_f32(match self.kind {
+            ChimeKind::FocusDone => 2.35,
+            ChimeKind::BreakDone => 1.45,
+        }))
     }
 }
