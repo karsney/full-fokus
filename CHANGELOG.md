@@ -2,6 +2,11 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.1.0 (2026-12-31)
+
+- **In-app update notifications**: checks GitHub Releases in the background via native WinHTTP, displays a sleek toast and topbar update badge when a newer version is available, and supports one-click download & install (toggleable in Settings).
+- **Control Panel polish**: clean `Full Föküs` display name (removed trailing version text), `karsney` publisher name, upgraded vibrant Lava-crimson app icon, and seamless in-place upgrades (`CloseApplications=yes`).
+
 ## v3.0.0 (2026-12-31)
 
 - **Windows System Tray**: live countdown tooltip and right-click quick menu (`Show / Hide`, `Start / Pause`, `Exit`).

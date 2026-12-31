@@ -1,6 +1,6 @@
 [package]
 name = "full-fokus"
-version = "3.0.0"
+version = "3.1.0"
 edition = "2021"
 description = "Full Föküs - Native Rust focus timer with flow mode, goal tracker, heatmap analytics, ambient mixer, system tray, global hotkey, and Windows notification mute."
 license = "MIT"
@@ -26,6 +26,7 @@ windows-sys = { version = "0.52", features = [
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_System_LibraryLoader",
     "Win32_System_Threading",
+    "Win32_Networking_WinHttp",
 ] }
 
 [target.'cfg(windows)'.build-dependencies]

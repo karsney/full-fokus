@@ -7,6 +7,7 @@ mod notify;
 mod storage;
 mod system_tray;
 mod theme;
+mod updater;
 mod widgets;
 
 use audio::{AudioEngine, MixerLevels};
@@ -30,6 +31,7 @@ use storage::{
 };
 use system_tray::{SystemTray, TrayEvent};
 use theme::{subject_color, ThemeId, SUBJECT_COUNT};
+use updater::{UpdateEvent, UpdateInfo, CURRENT_VERSION};
 use widgets::analytics_chart::{AnalyticsChart, ChartBucket, ChartSegment};
 use widgets::dial::FocusDial;
 use widgets::heatmap::{ActivityHeatmap, HeatmapDay};
@@ -183,6 +185,10 @@ enum Message {
     ExportCsv,
     RequestRestoreBackup,
     OpenBackupDir,
+
+    ToggleCheckUpdates(bool),
+    CheckUpdatesNow,
+    InstallUpdate,
 }
 
 struct FullFokusApp {
@@ -229,6 +235,11 @@ struct FullFokusApp {
     dnd_guard: notify::WindowsNotificationGuard,
     tray: SystemTray,
     audio: AudioEngine,
+    update_tx: std::sync::mpsc::Sender<UpdateEvent>,
+    update_rx: std::sync::mpsc::Receiver<UpdateEvent>,
+    available_update: Option<UpdateInfo>,
+    update_downloading: bool,
+    manual_check_pending: bool,
 }
 
 impl FullFokusApp {
@@ -246,6 +257,10 @@ impl FullFokusApp {
             room: state.settings.room_vol,
             muted: state.settings.sound_muted,
         });
+        let (update_tx, update_rx) = std::sync::mpsc::channel::<UpdateEvent>();
+        if state.settings.check_updates {
+            updater::check_latest_async(update_tx.clone());
+        }
 
         Self {
             window_id: None,
@@ -287,6 +302,11 @@ impl FullFokusApp {
             dnd_guard: notify::WindowsNotificationGuard::new(),
             tray,
             audio,
+            update_tx,
+            update_rx,
+            available_update: None,
+            update_downloading: false,
+            manual_check_pending: false,
         }
     }
 
@@ -728,6 +748,48 @@ impl FullFokusApp {
                 }
             }
             Message::TrayPoll => {
+                while let Ok(ue) = self.update_rx.try_recv() {
+                    match ue {
+                        UpdateEvent::Available(info) => {
+                            let ver = info.version.clone();
+                            self.available_update = Some(info);
+                            self.manual_check_pending = false;
+                            let accent = self.settings.theme.palette().accent;
+                            self.show_toast(
+                                format!("{} v{ver}", s.toast_update_available),
+                                Some(accent),
+                            );
+                        }
+                        UpdateEvent::UpToDate => {
+                            if self.manual_check_pending {
+                                self.manual_check_pending = false;
+                                self.show_toast(s.toast_up_to_date, None);
+                            }
+                        }
+                        UpdateEvent::CheckFailed => {
+                            if self.manual_check_pending {
+                                self.manual_check_pending = false;
+                                self.show_toast(s.toast_update_failed, None);
+                            }
+                        }
+                        UpdateEvent::Downloaded(path) => {
+                            self.update_downloading = false;
+                            if self.mode == Mode::Focus {
+                                self.commit_live_session(false);
+                            }
+                            let _ = self.dnd_guard.set_muted(false);
+                            self.dnd_active = false;
+                            updater::launch_installer(&path);
+                            if let Some(id) = self.window_id {
+                                return window::close(id);
+                            }
+                        }
+                        UpdateEvent::DownloadFailed => {
+                            self.update_downloading = false;
+                            self.show_toast(s.toast_download_failed, None);
+                        }
+                    }
+                }
                 if let Some(ev) = self.tray.poll_event() {
                     match ev {
                         TrayEvent::ToggleWindow => {
@@ -1350,6 +1412,27 @@ impl FullFokusApp {
             Message::OpenBackupDir => {
                 open_backup_folder();
             }
+            Message::ToggleCheckUpdates(v) => {
+                self.settings.check_updates = v;
+                self.persist();
+            }
+            Message::CheckUpdatesNow => {
+                self.manual_check_pending = true;
+                updater::check_latest_async(self.update_tx.clone());
+            }
+            Message::InstallUpdate => {
+                if self.update_downloading {
+                    return Task::none();
+                }
+                if let Some(ref info) = self.available_update {
+                    if let Some(ref url) = info.setup_url {
+                        self.update_downloading = true;
+                        updater::download_setup_async(url.clone(), self.update_tx.clone());
+                    } else {
+                        updater::open_url(&info.release_url);
+                    }
+                }
+            }
         }
 
         Task::none()
@@ -1686,44 +1769,77 @@ impl FullFokusApp {
             .padding(3)
             .style(move |_| theme::segmented_bar(p));
 
-        let nav_and_win = row![
-            button(text(s.nav_stats).size(13))
-                .padding([6, 10])
-                .style(theme::nav_button(p, self.view == View::Stats))
-                .on_press(Message::ToggleView(View::Stats)),
-            button(text(s.nav_sound).size(13))
-                .padding([6, 10])
-                .style(theme::nav_button(p, self.view == View::Sound))
-                .on_press(Message::ToggleView(View::Sound)),
-            button(text(s.nav_settings).size(13))
-                .padding([6, 10])
-                .style(theme::nav_button(p, self.view == View::Settings))
-                .on_press(Message::ToggleView(View::Settings)),
-            Space::with_width(6),
-            glyph_ctrl_btn(
+        let mut nav_row = row![].spacing(3).align_y(Vertical::Center);
+        if let Some(ref info) = self.available_update {
+            let lbl = if self.update_downloading {
+                s.update_downloading.to_string()
+            } else {
+                format!("v{}", info.version)
+            };
+            nav_row = nav_row.push(
+                button(text(lbl).size(12).font(Font {
+                    weight: Weight::Semibold,
+                    ..Font::DEFAULT
+                }))
+                .padding([5, 10])
+                .style(theme::accent_button(p))
+                .on_press(Message::InstallUpdate),
+            );
+            nav_row = nav_row.push(Space::with_width(4));
+        }
+        let nav_and_win = nav_row
+            .push(
+                button(text(s.nav_stats).size(13))
+                    .padding([6, 10])
+                    .style(theme::nav_button(p, self.view == View::Stats))
+                    .on_press(Message::ToggleView(View::Stats)),
+            )
+            .push(
+                button(text(s.nav_sound).size(13))
+                    .padding([6, 10])
+                    .style(theme::nav_button(p, self.view == View::Sound))
+                    .on_press(Message::ToggleView(View::Sound)),
+            )
+            .push(
+                button(text(s.nav_settings).size(13))
+                    .padding([6, 10])
+                    .style(theme::nav_button(p, self.view == View::Settings))
+                    .on_press(Message::ToggleView(View::Settings)),
+            )
+            .push(Space::with_width(6))
+            .push(glyph_ctrl_btn(
                 Glyph::Panel,
                 p,
                 self.settings.show_panel && self.view == View::Focus,
-                Message::TogglePanel
-            ),
-            glyph_ctrl_btn(Glyph::Mini, p, false, Message::ToggleMini),
-            glyph_ctrl_btn(Glyph::Minimize, p, false, Message::MinimizeWindow),
-            glyph_ctrl_btn(Glyph::Maximize, p, false, Message::ToggleMaximizeWindow),
-            button(
-                canvas(GlyphIcon {
-                    glyph: Glyph::Close,
-                    color: p.muted,
-                })
-                .width(14)
-                .height(14),
-            )
-            .width(30)
-            .height(30)
-            .style(theme::window_close_button(p))
-            .on_press(Message::CloseWindow),
-        ]
-        .spacing(3)
-        .align_y(Vertical::Center);
+                Message::TogglePanel,
+            ))
+            .push(glyph_ctrl_btn(Glyph::Mini, p, false, Message::ToggleMini))
+            .push(glyph_ctrl_btn(
+                Glyph::Minimize,
+                p,
+                false,
+                Message::MinimizeWindow,
+            ))
+            .push(glyph_ctrl_btn(
+                Glyph::Maximize,
+                p,
+                false,
+                Message::ToggleMaximizeWindow,
+            ))
+            .push(
+                button(
+                    canvas(GlyphIcon {
+                        glyph: Glyph::Close,
+                        color: p.muted,
+                    })
+                    .width(14)
+                    .height(14),
+                )
+                .width(30)
+                .height(30)
+                .style(theme::window_close_button(p))
+                .on_press(Message::CloseWindow),
+            );
 
         let right_drag = mouse_area(container(Space::new(Length::Fill, 30)))
             .on_press(Message::DragWindow);
@@ -3332,8 +3448,42 @@ impl FullFokusApp {
             toggle_row(p, s.auto_start_label, self.settings.auto_start, Message::ToggleAutoStart),
             toggle_row(p, s.auto_dnd_label, self.settings.auto_dnd, Message::ToggleAutoDnd),
             toggle_row(p, s.chime_label, self.settings.chime_enabled, Message::ToggleChime),
+            toggle_row(
+                p,
+                s.update_check_label,
+                self.settings.check_updates,
+                Message::ToggleCheckUpdates,
+            ),
         ]
         .spacing(10);
+
+        let update_action: Element<'_, Message> = if let Some(ref info) = self.available_update {
+            let lbl = if self.update_downloading {
+                s.update_downloading.to_string()
+            } else {
+                format!("{} (v{})", s.update_install_btn, info.version)
+            };
+            button(text(lbl).size(12))
+                .padding([7, 14])
+                .style(theme::accent_button(p))
+                .on_press(Message::InstallUpdate)
+                .into()
+        } else {
+            button(text(s.update_check_btn).size(12))
+                .padding([7, 14])
+                .style(theme::secondary_button(p))
+                .on_press(Message::CheckUpdatesNow)
+                .into()
+        };
+
+        let version_row = row![
+            text(format!("Full Föküs v{CURRENT_VERSION}"))
+                .size(12)
+                .color(p.muted),
+            Space::with_width(Length::Fill),
+            update_action,
+        ]
+        .align_y(Vertical::Center);
 
         let data_row = row![
             button(text(s.backup_btn).size(12))
@@ -3375,6 +3525,8 @@ impl FullFokusApp {
                     text(s.data_label).size(13).color(p.muted),
                     Space::with_height(8),
                     data_row,
+                    Space::with_height(16),
+                    version_row,
                 ]
                 .width(Length::Fixed(520.0)),
             )

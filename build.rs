@@ -20,8 +20,8 @@ fn main() {
         res.set_icon(ico_path.to_str().expect("Valid UTF-8 path"));
         res.set("ProductName", "Full Föküs");
         res.set("FileDescription", "Full Föküs");
-        res.set("FileVersion", "3.0.0");
-        res.set("ProductVersion", "3.0.0");
+        res.set("FileVersion", "3.1.0");
+        res.set("ProductVersion", "3.1.0");
         res.set("LegalCopyright", "Full Föküs (MIT)");
         if let Err(err) = res.compile() {
             println!("cargo:warning=Could not embed Windows icon: {err}");
@@ -53,13 +53,13 @@ fn blend(dst: [f32; 4], src: [f32; 3], alpha: f32) -> [f32; 4] {
 
 fn render_icon_rgba(size: u32) -> Vec<u8> {
     let samples = if size >= 128 { 2u32 } else { 4u32 };
-    let bg_top = [208.0 / 255.0, 92.0 / 255.0, 52.0 / 255.0];
-    let bg_bot = [176.0 / 255.0, 62.0 / 255.0, 32.0 / 255.0];
+    let bg_top = [229.0 / 255.0, 70.0 / 255.0, 62.0 / 255.0]; // #E5463E Lava crimson
+    let bg_bot = [196.0 / 255.0, 48.0 / 255.0, 40.0 / 255.0]; // #C43028
     let fg = [250.0 / 255.0, 248.0 / 255.0, 244.0 / 255.0];
     let mut out = vec![0u8; (size * size * 4) as usize];
 
-    let ring_r = 0.47f32;
-    let ring_half_w = 0.098f32;
+    let ring_r = 0.48f32;
+    let ring_half_w = 0.105f32;
     let gap_center = -std::f32::consts::FRAC_PI_4;
     let gap_half = 0.44f32;
     let cap1 = gap_center + gap_half;
@@ -80,7 +80,7 @@ fn render_icon_rgba(size: u32) -> Vec<u8> {
                     let py = fy * 2.0 - 1.0;
 
                     let mut col = [0.0f32; 4];
-                    let sq_d = sdf_round_box(px, py, 0.90, 0.46);
+                    let sq_d = sdf_round_box(px, py, 0.94, 0.44);
                     if sq_d <= 0.0 {
                         let t = fy.clamp(0.0, 1.0);
                         let bg = [

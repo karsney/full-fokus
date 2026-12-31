@@ -10,13 +10,13 @@ Türkçe: Sade, tamamen çevrimdışı çalışan, Rust ile geliştirilmiş yere
 
 Download from the latest release: https://github.com/karsney/full-fokus/releases/latest
 
-- **Installer (recommended):** `FullFokus-Setup-v3.0.0-windows-x64.exe` (`4.92 MB`, Next > Install wizard, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
-- **Portable:** `FullFokus.exe` (`11.52 MB`, single standalone executable, run anywhere without installing)
+- **Installer (recommended):** `FullFokus-Setup-v3.1.0-windows-x64.exe` (`Next > Install` wizard, clean `Full Föküs` Control Panel entry, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
+- **Portable:** `FullFokus.exe` (single standalone executable, run anywhere without installing)
 
 Verify file integrity against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.0.0-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.1.0-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Features
@@ -35,6 +35,7 @@ Get-FileHash .\FullFokus-Setup-v3.0.0-windows-x64.exe -Algorithm SHA256
 - **3-channel ambient mixer**: offline synthesized Rain, Brown noise, and Room ambience blended click-free.
 - **Windows notification mute & auto-mute**: manual slide toggle on the main screen plus optional auto-mute during focus sessions, with crash-safe backup recovery.
 - **6 themes & bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, and Forest; live Turkish (`TR`) and English (`EN`) switching.
+- **In-app update notifications**: checks GitHub Releases on startup (can be disabled in Settings) and lets you download and install updates in one click.
 
 ## Build from Source
 
@@ -70,7 +71,7 @@ Prebuilt release executables are currently unsigned. Microsoft Defender SmartScr
 
 ## Privacy & Local Storage
 
-Full Föküs works 100% offline with zero telemetry, ads, or network requests. Data is stored locally in `%APPDATA%\FullFokus\state_v2.json`.
+Full Föküs works completely offline with zero telemetry, ads, or tracking. The only optional network request is checking `api.github.com/repos/karsney/full-fokus/releases/latest` for new versions, which you can disable in Settings. Data is stored locally in `%APPDATA%\FullFokus\state_v2.json`.
 
 ## License & Notice
 

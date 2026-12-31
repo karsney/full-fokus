@@ -10,6 +10,10 @@ fn default_target_sessions() -> u32 {
     2
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TaskItem {
     pub id: u64,
@@ -73,6 +77,8 @@ pub struct AppSettings {
     pub auto_start: bool,
     pub auto_dnd: bool,
     pub chime_enabled: bool,
+    #[serde(default = "default_true")]
+    pub check_updates: bool,
     pub rain_vol: f32,
     pub brown_vol: f32,
     pub room_vol: f32,
@@ -93,6 +99,7 @@ impl Default for AppSettings {
             auto_start: false,
             auto_dnd: false,
             chime_enabled: true,
+            check_updates: true,
             rain_vol: 0.0,
             brown_vol: 0.0,
             room_vol: 0.0,
