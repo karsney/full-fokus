@@ -100,14 +100,14 @@ Grab the latest release from the **[Releases Page](https://github.com/karsney/fu
 
 | Package | File | Notes |
 | :--- | :--- | :--- |
-| **Windows Installer (Recommended)** | `FullFokus-Setup-v3.2.0-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
+| **Windows Installer (Recommended)** | `FullFokus-Setup-v3.2.1-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
 | **Windows Portable** | `FullFokus.exe` | Single standalone executable that runs anywhere without installation. |
-| **Android (APK)** | `FullFokus-Android-v3.2.0.apk` | Native Kotlin + Jetpack Compose app (Android 8.0+) with background countdown notification, real Do Not Disturb integration, offline ambient mixer, 7 themes, and TR/EN UI. |
+| **Android (APK)** | `FullFokus-Android-v3.2.1.apk` | Native Kotlin + Jetpack Compose app (Android 8.0+) with background countdown notification, real Do Not Disturb integration, offline ambient mixer, 7 themes, and TR/EN UI. |
 
 Verify the downloaded file against `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.2.0-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.2.1-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Keyboard Shortcuts

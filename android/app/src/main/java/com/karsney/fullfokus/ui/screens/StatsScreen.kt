@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -67,7 +68,8 @@ private data class ChartBarBucket(
 @Composable
 fun StatsScreen(
     state: AppState,
-    strings: AppStrings
+    strings: AppStrings,
+    onDeleteSession: (Long) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
     val isDark = state.settings.theme.isDark
@@ -406,6 +408,59 @@ fun StatsScreen(
                                 .height(5.dp)
                                 .clip(RoundedCornerShape(5.dp))
                         )
+                    }
+                }
+            }
+        }
+
+        if (periodSessions.isNotEmpty()) {
+            item {
+                Text(strings.recordsTitle, style = MaterialTheme.typography.titleMedium)
+            }
+            items(periodSessions.take(50), key = { "rec_${it.id}" }) { entry ->
+                val color = subjectColor(entry.colorIdx, isDark)
+                val timeTag = if (period == StatsPeriod.DAY) {
+                    entry.finishedAt
+                } else {
+                    val shortDate = if (entry.date.length >= 10) entry.date.substring(5, 10) else entry.date
+                    "$shortDate ${entry.finishedAt}"
+                }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = cs.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                        )
+                        Text(
+                            timeTag,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant
+                        )
+                        Text(
+                            entry.subject.ifBlank { strings.unnamed },
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            formatDurationCompact(entry.minutes, strings.hoursShort, strings.minUnit),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant
+                        )
+                        IconButton(onClick = { onDeleteSession(entry.id) }) {
+                            Icon(Icons.Outlined.Close, contentDescription = null)
+                        }
                     }
                 }
             }

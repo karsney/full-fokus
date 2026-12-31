@@ -1,5 +1,5 @@
 #define MyAppName "Full Föküs"
-#define MyAppVersion "3.2.0"
+#define MyAppVersion "3.2.1"
 #define MyAppPublisher "karsney"
 #define MyAppURL "https://github.com/karsney/full-fokus"
 #define MyAppExeName "FullFokus.exe"

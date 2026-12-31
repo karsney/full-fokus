@@ -191,7 +191,8 @@ fun FullFokusApp(viewModel: FocusViewModel) {
 
                     AppDest.STATS -> StatsScreen(
                         state = state,
-                        strings = s
+                        strings = s,
+                        onDeleteSession = viewModel::deleteSession
                     )
 
                     AppDest.SETTINGS -> SettingsScreen(

@@ -2,6 +2,11 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.2.1 (2027-01-01)
+
+- Added single-record delete (`x`) buttons in **Stats > Records** on both Windows and Android. Deleting a session automatically rolls back the timer dial counter (for example, `3/4` back to `2/4`), today's summary, and the matching task's total minutes and completed session count.
+- Clearing a period in Stats now also rolls back the matching tasks' totals and counters cleanly.
+
 ## v3.2.0 (2027-01-01)
 
 - Added the animated New Year Winter theme (**Snow** / **Kar**) on both Windows (Rust `iced`) and Android (Kotlin + Jetpack Compose). Features a calm midnight navy palette, 3-layer parallax falling snow, periodic swirling breeze gusts, rotating 6-ray crystal glints on near flakes, and soft translucent bottom snowdrifts.

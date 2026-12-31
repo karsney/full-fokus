@@ -222,6 +222,31 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
         deleteNote(noteId)
     }
 
+    fun deleteSession(sessionId: Long) {
+        val cur = _state.value
+        val removed = cur.sessions.firstOrNull { it.id == sessionId } ?: return
+        val s = stringsFor(cur.settings.lang)
+        val remaining = cur.sessions.filterNot { it.id == sessionId }
+        val updatedTasks = cur.tasks.map { t ->
+            val matches = if (removed.taskId != null) {
+                t.id == removed.taskId
+            } else {
+                t.title == removed.subject
+            }
+            if (matches) {
+                t.copy(
+                    focusedMinutes = (t.focusedMinutes - removed.minutes).coerceAtLeast(0),
+                    completedSessions = (t.completedSessions - 1).coerceAtLeast(0)
+                )
+            } else {
+                t
+            }
+        }
+        commitState(cur.copy(tasks = updatedTasks, sessions = remaining))
+        syncServiceConfig()
+        _messages.tryEmit(s.toastDeleted)
+    }
+
     fun exportBackupJson(): String = repo.exportJson(_state.value)
 
     fun shareBackupIntent(): Intent {

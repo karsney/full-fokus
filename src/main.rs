@@ -139,6 +139,7 @@ enum Message {
     SetStatsPeriod(StatsPeriod),
     ShiftStatsAnchor(i32),
     RequestClearPeriod,
+    DeleteSession(u64),
 
     TaskInputChanged(String),
     SetDraftColor(u8),
@@ -1007,8 +1008,21 @@ impl FullFokusApp {
                         let (start, end) = self.period_date_range();
                         let sk = start.format("%Y-%m-%d").to_string();
                         let ek = end.format("%Y-%m-%d").to_string();
+                        let removed: Vec<SessionEntry> = self
+                            .sessions
+                            .iter()
+                            .filter(|e| e.date >= sk && e.date <= ek)
+                            .cloned()
+                            .collect();
+                        for entry in &removed {
+                            rollback_task_for_session(&mut self.tasks, entry);
+                            if self.active_session_id == Some(entry.id) {
+                                self.clear_live_session_tracker();
+                            }
+                        }
                         self.sessions.retain(|e| e.date < sk || e.date > ek);
                         self.persist();
+                        self.sync_tray_tooltip();
                         self.show_toast(s.toast_cleared, None);
                     }
                     Some(ConfirmAction::ClearDoneTasks) => {
@@ -1072,6 +1086,18 @@ impl FullFokusApp {
             Message::RequestClearPeriod => {
                 if !self.period_sessions().is_empty() {
                     self.confirm = Some(ConfirmAction::ClearPeriodSessions);
+                }
+            }
+            Message::DeleteSession(id) => {
+                if let Some(pos) = self.sessions.iter().position(|e| e.id == id) {
+                    let removed = self.sessions.remove(pos);
+                    rollback_task_for_session(&mut self.tasks, &removed);
+                    if self.active_session_id == Some(id) {
+                        self.clear_live_session_tracker();
+                    }
+                    self.persist();
+                    self.sync_tray_tooltip();
+                    self.show_toast(s.toast_deleted, None);
                 }
             }
             Message::TaskInputChanged(val) => {
@@ -3161,11 +3187,24 @@ impl FullFokusApp {
                                 text(time_tag).size(11).color(p.muted),
                                 text(&e.subject).size(12).color(p.text).width(Length::Fill),
                                 text(format_hm(e.minutes, s)).size(12).color(p.muted),
+                                button(
+                                    canvas(GlyphIcon {
+                                        glyph: Glyph::Close,
+                                        color: p.muted,
+                                    })
+                                    .width(11)
+                                    .height(11),
+                                )
+                                .width(22)
+                                .height(22)
+                                .padding(0)
+                                .style(theme::ghost_button(p))
+                                .on_press(Message::DeleteSession(e.id)),
                             ]
                             .spacing(8)
                             .align_y(Vertical::Center),
                         )
-                        .padding([8, 12])
+                        .padding([6, 10])
                         .style(move |_| theme::row_card(p)),
                     )
                 });
@@ -3781,6 +3820,17 @@ fn acquire_single_instance() -> bool {
     true
 }
 
+fn rollback_task_for_session(tasks: &mut [TaskItem], entry: &SessionEntry) {
+    let idx = entry
+        .task_id
+        .and_then(|tid| tasks.iter().position(|t| t.id == tid))
+        .or_else(|| tasks.iter().position(|t| t.title == entry.subject));
+    if let Some(i) = idx {
+        tasks[i].focused_minutes = tasks[i].focused_minutes.saturating_sub(entry.minutes);
+        tasks[i].completed_sessions = tasks[i].completed_sessions.saturating_sub(1);
+    }
+}
+
 fn compute_flow_break_min(base_break_min: u32, overrun_secs: f64, max_break_min: u32) -> u32 {
     let bonus = (overrun_secs.max(0.0) / 300.0).floor() as u32;
     base_break_min
@@ -3813,7 +3863,60 @@ fn main() -> iced::Result {
 
 #[cfg(test)]
 mod tests {
-    use super::compute_flow_break_min;
+    use super::{compute_flow_break_min, rollback_task_for_session};
+    use crate::storage::{SessionEntry, TaskItem};
+
+    #[test]
+    fn rollback_decrements_task_by_id() {
+        let mut tasks = vec![TaskItem {
+            id: 5,
+            title: "Antennas".into(),
+            done: false,
+            focused_minutes: 54,
+            color_idx: 0,
+            target_sessions: 4,
+            completed_sessions: 2,
+        }];
+        let entry = SessionEntry {
+            id: 10,
+            date: "2027-01-01".into(),
+            finished_at: "01:39".into(),
+            hour: 1,
+            minutes: 27,
+            subject: "Antennas".into(),
+            color_idx: 0,
+            task_id: Some(5),
+        };
+        rollback_task_for_session(&mut tasks, &entry);
+        assert_eq!(tasks[0].focused_minutes, 27);
+        assert_eq!(tasks[0].completed_sessions, 1);
+    }
+
+    #[test]
+    fn rollback_falls_back_to_title_and_saturates_zero() {
+        let mut tasks = vec![TaskItem {
+            id: 7,
+            title: "RF Lab".into(),
+            done: false,
+            focused_minutes: 10,
+            color_idx: 1,
+            target_sessions: 2,
+            completed_sessions: 0,
+        }];
+        let entry = SessionEntry {
+            id: 11,
+            date: "2027-01-01".into(),
+            finished_at: "02:00".into(),
+            hour: 2,
+            minutes: 25,
+            subject: "RF Lab".into(),
+            color_idx: 1,
+            task_id: None,
+        };
+        rollback_task_for_session(&mut tasks, &entry);
+        assert_eq!(tasks[0].focused_minutes, 0);
+        assert_eq!(tasks[0].completed_sessions, 0);
+    }
 
     #[test]
     fn flow_break_preserves_configured_base_for_short_overrun() {

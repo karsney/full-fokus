@@ -9,7 +9,7 @@ If you discover a security issue in Full Föküs, please open a private security
 Official release executables published on GitHub Releases are currently unsigned. Windows Defender SmartScreen may display an unrecognized app warning on first launch. Always download releases only from the official repository releases page and verify the file checksum against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\FullFokus-Setup-v3.2.0-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\FullFokus-Setup-v3.2.1-windows-x64.exe -Algorithm SHA256
 ```
 
 ## Privacy and Local Operation
