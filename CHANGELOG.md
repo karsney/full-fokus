@@ -2,6 +2,10 @@
 
 All notable changes to Full Föküs are documented here.
 
+## v3.1.3 (2026-12-31)
+
+- Seamless silent in-app updates: skips the language selector and Next > Install wizard (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP-`) and automatically relaunches **Full Föküs** once the update finishes.
+
 ## v3.1.2 (2026-12-31)
 
 - Upgraded completion chimes: crisp ascending 4-note chord (`C5-E5-G5-C6`) when a focus session finishes, distinct brisk 2-note cue (`G5-C6`) when a break ends, and higher clarity over ambient sounds.

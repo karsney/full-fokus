@@ -264,7 +264,15 @@ pub fn download_setup_async(url: String, tx: Sender<UpdateEvent>) {
 
 #[cfg(windows)]
 pub fn launch_installer(path: &Path) {
-    let _ = std::process::Command::new(path).spawn();
+    let _ = std::process::Command::new(path)
+        .args([
+            "/VERYSILENT",
+            "/SUPPRESSMSGBOXES",
+            "/NORESTART",
+            "/CLOSEAPPLICATIONS",
+            "/SP-",
+        ])
+        .spawn();
 }
 
 #[cfg(windows)]

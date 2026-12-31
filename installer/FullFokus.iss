@@ -1,5 +1,5 @@
 #define MyAppName "Full Föküs"
-#define MyAppVersion "3.1.2"
+#define MyAppVersion "3.1.3"
 #define MyAppPublisher "karsney"
 #define MyAppURL "https://github.com/karsney/full-fokus"
 #define MyAppExeName "FullFokus.exe"
@@ -17,7 +17,7 @@ DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
 OutputDir=..
-OutputBaseFilename=FullFokus-Setup-v3.1.2-windows-x64
+OutputBaseFilename=FullFokus-Setup-v3.1.3-windows-x64
 SetupIconFile=..\assets\fullfokus.ico
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
@@ -50,3 +50,4 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait skipifnotsilent
