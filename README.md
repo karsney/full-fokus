@@ -1,74 +1,135 @@
-# Full Föküs
+<div align="center">
 
-A minimalist, offline native Windows focus timer built with Rust (`iced` and `rodio`).
+  <img src="assets/logo.png" alt="Full Föküs Logo" width="84" height="84">
 
-Türkçe: Sade, tamamen çevrimdışı çalışan, Rust ile geliştirilmiş yerel Windows odak ve çalışma sayacı.
+  # Full Föküs
 
-![Full Föküs](assets/screenshot-main.png)
+  **A minimalist, offline-first native Windows focus timer built with Rust.**
 
-## Download
+  [![Latest Release](https://img.shields.io/github/v/release/karsney/full-fokus?style=flat-square&color=E5463E)](https://github.com/karsney/full-fokus/releases/latest)
+  [![Downloads](https://img.shields.io/github/downloads/karsney/full-fokus/total?style=flat-square&color=3B82F6)](https://github.com/karsney/full-fokus/releases)
+  [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1F2937?style=flat-square)](#download-and-installation)
+  [![Built with Rust](https://img.shields.io/badge/built%20with-Rust%20%2B%20iced-CE422B?style=flat-square)](#build-from-source)
+  [![License](https://img.shields.io/github/license/karsney/full-fokus?style=flat-square&color=2E7D32)](LICENSE)
 
-Download from the latest release: https://github.com/karsney/full-fokus/releases/latest
+  <p>
+    <a href="https://github.com/karsney/full-fokus/releases/latest"><strong>Download Latest</strong></a>
+    &nbsp;&middot;&nbsp;
+    <a href="CHANGELOG.md">Changelog</a>
+    &nbsp;&middot;&nbsp;
+    <a href="SECURITY.md">Security</a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://github.com/karsney/full-fokus/issues">Report an Issue</a>
+  </p>
 
-- **Installer (recommended):** `FullFokus-Setup-v3.1.3-windows-x64.exe` (`Next > Install` wizard, clean `Full Föküs` Control Panel entry, Start Menu & optional Desktop shortcut, standard Windows uninstaller, no admin UAC prompt)
-- **Portable:** `FullFokus.exe` (single standalone executable, run anywhere without installing)
+  <br>
 
-Verify file integrity against `SHA256SUMS.txt`:
+  <img src="assets/screenshot-main.png" alt="Full Föküs main screen in Lava theme with Tasks panel open" width="860">
+
+</div>
+
+## Overview
+
+Full Föküs is a fast, native desktop Pomodoro and flow timer designed for deep, uninterrupted work. It runs completely locally without accounts, ads, cloud sync, or browser overhead.
+
+| Principle | What it means |
+| :--- | :--- |
+| **Native Rust** | Compiled directly to a single Windows executable using `iced` and `rodio` with 4x MSAA rendering and low resource usage. |
+| **Offline and Private** | All tasks, goals, notes, and focus history stay on your machine with zero telemetry or tracking. |
+| **Flow Mode** | Keeps counting up past `00:00` when you are in the zone, logs every extra minute, and scales your next break fairly. |
+| **Calm Interface** | Custom frameless window, dynamic panel-aware centering, and 6 balanced themes with instant English and Turkish switching. |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/screenshot-analytics.png" alt="Full Föküs analytics view with stacked bar chart and subject breakdown">
+      <br>
+      <sub><strong>Analytics and Records</strong> (Day, Week, Month, Year views with 52-week heatmap)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/screenshot-light.png" alt="Full Föküs main screen in Paper light theme">
+      <br>
+      <sub><strong>Paper Light Theme</strong> (one of 6 built-in themes with live switching)</sub>
+    </td>
+  </tr>
+</table>
+
+## Features
+
+### Timer and Flow Mode
+- **Focus, Short Break, and Long Break** cycles with configurable durations and long-break intervals.
+- **Flow mode**: continues counting past `00:00` (`+00:01`, `+00:02`...) instead of abruptly cutting off deep focus. When you switch to break, every extra 5 minutes of focus adds 1 minute to your short break.
+- **Live pause saving**: pausing, resetting, switching modes, or closing the app saves elapsed minutes cleanly without duplicate records.
+- **Always-on-top Mini mode**: collapses into a compact `368 x 86` floating timer bar.
+- **Single-instance safety**: launching a second copy cleanly avoids conflicting timer state.
+
+### Tasks, Goals, and Notes
+- **Tasks**: assign one of 8 colors to each subject or project, set target session counts, filter by `All`, `Active`, or `Done`, and check off tasks without interrupting the timer.
+- **Goals**: track exam or milestone dates and target study hours with automatic day countdowns and progress linked to matching focus sessions.
+- **Notes**: capture quick distractions, pin important items, and convert any note directly into a task.
+
+### Analytics and Backup
+- **Day, Week, Month, and Year charts**: color-coded stacked bar charts with interactive hover tooltips and summary KPIs.
+- **52-week activity heatmap**: tracks daily consistency with current and best streak counters over a 400-day local history.
+- **Backup and Excel export**: create timestamped JSON backups, restore saved backups, and export CSV logs safe for Excel under `Documents\FullFokus\`.
+
+### Ambient Audio and Windows Integration
+- **3-channel offline ambient mixer**: blends synthesized Rain, Brown noise, and Room ambience without audio loops or clicks.
+- **Distinct completion chimes**: separate audio cues for focus completion and break completion, with a test button in Settings.
+- **System tray and global hotkey**: live countdown tooltip, tray context menu (`Show / Hide`, `Start / Pause`, `Exit`), and global `Ctrl+Alt+Space` toggle from any application.
+- **In-app updates**: checks GitHub Releases on startup (optional toggle in Settings) and supports silent one-click updates with the installer.
+- **6 themes and bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, and Forest; live switching between English (`EN`) and Turkish (`TR`).
+
+## Download and Installation
+
+Grab the latest release from the **[Releases Page](https://github.com/karsney/full-fokus/releases/latest)**.
+
+| Package | File | Notes |
+| :--- | :--- | :--- |
+| **Installer (Recommended)** | `FullFokus-Setup-v3.1.3-windows-x64.exe` | Per-user `Next > Install` wizard, Start Menu and optional Desktop shortcut, clean `Full Föküs` Control Panel entry, no admin UAC prompt, and silent in-app updates. |
+| **Portable** | `FullFokus.exe` | Single standalone executable that runs anywhere without installation. |
+
+Verify the downloaded file against `SHA256SUMS.txt` on the release page:
 
 ```powershell
 Get-FileHash .\FullFokus-Setup-v3.1.3-windows-x64.exe -Algorithm SHA256
 ```
 
-## Features
+## Keyboard Shortcuts
 
-- **Custom frameless interface** with 4x MSAA antialiasing, vector window controls, dynamic panel-aware centering, and a taskbar icon tinted to match the active theme.
-- **Flow mode**: keeps counting up past `00:00` so deep focus is never interrupted, logs your exact minutes, and suggests a fair proportional break.
-- **System tray & global hotkey**: tray icon with live countdown tooltip and right-click menu (`Show / Hide`, `Start / Pause`, `Exit`), plus `Ctrl+Alt+Space` global shortcut to toggle the timer from any app.
-- **Always-on-top Mini mode**: collapses into a compact `368 x 86` floating bar.
-- **Tasks, Goals & Notes**:
-  - **Tasks**: assign one of 8 colors to each subject or exam, set target session counts, filter (`All`, `Active`, `Done`), and check off items without stopping the timer.
-  - **Goals**: set exam/milestone target dates and total study hours with automatic day countdowns and progress fed by matching focus sessions.
-  - **Notes**: pin distraction notes and convert any note straight into a task.
-- **Live pause saving**: pausing, resetting, switching modes, or exiting saves elapsed minutes cleanly without duplicate records.
-- **Day, Week, Month & Year analytics**: stacked color-coded bar charts, interactive hover tooltips, 4 summary KPIs, 52-week activity heatmap with current/best streak counters, and local 400-day history.
-- **Backup & export**: save/restore JSON backups and export Excel-friendly CSV logs in `Documents\FullFokus\`.
-- **3-channel ambient mixer**: offline synthesized Rain, Brown noise, and Room ambience blended click-free.
-- **Windows Do Not Disturb shortcut**: one-click button right on the main screen that opens Windows' native **Do Not Disturb** settings (`ms-settings:notifications`) without touching system registry keys.
-- **6 themes & bilingual UI**: Lava (default), Paper, Linen, Ice, Charcoal, and Forest; live Turkish (`TR`) and English (`EN`) switching.
-- **In-app update notifications**: checks GitHub Releases on startup (can be disabled in Settings) and lets you download and install updates in one click.
+| Shortcut | Scope | Action |
+| :--- | :--- | :--- |
+| `Ctrl+Alt+Space` | Global (any app) | Start or pause the active timer |
+| `Esc` | In app | Close the active overlay or confirmation dialog |
 
 ## Build from Source
 
-Requires Rust (stable) on Windows.
+Requires stable Rust on Windows.
 
 ```sh
+git clone https://github.com/karsney/full-fokus.git
+cd full-fokus
 cargo build --release
 ```
 
-With the GNU/MinGW toolchain:
+If using the GNU/MinGW toolchain instead of MSVC:
 
 ```sh
 cargo +stable-x86_64-pc-windows-gnu build --release
 ```
 
-To rebuild the installer, compile `installer/FullFokus.iss` with Inno Setup 6.
+To build the Windows installer, compile `installer/FullFokus.iss` with Inno Setup 6.
 
-## Windows Do Not Disturb
+## Windows Do Not Disturb, SmartScreen, and Privacy
 
-Modern Windows 11 builds restrict third-party unpackaged apps from toggling system Do Not Disturb directly. Full Föküs does **not** modify your Windows notification registry settings. Instead, the **Do Not Disturb** button opens **Settings > System > Notifications** (`ms-settings:notifications`) so you can toggle native Windows Do Not Disturb cleanly in one click (or press `Win+A` in Quick Settings).
+- **Windows Do Not Disturb**: modern Windows 11 builds restrict unpackaged desktop apps from toggling system Do Not Disturb programmatically. Full Föküs does not alter your Windows notification registry settings. Instead, the **Do Not Disturb** button opens **Settings > System > Notifications** (`ms-settings:notifications`) so you can toggle native Do Not Disturb directly (or use `Win+A` in Quick Settings). Users upgrading from `v3.0.0` or `v3.1.0` are automatically checked once on startup to restore any legacy `dnd_backup.json`.
+- **SmartScreen notice**: prebuilt release binaries are currently unsigned, so Microsoft Defender SmartScreen may display an unrecognized publisher warning on first launch. Always download from the official GitHub Releases page, verify `SHA256SUMS.txt`, or compile from source.
+- **Local storage and privacy**: all user data is stored locally in `%APPDATA%\FullFokus\FullFokus\config\state_v2.json`. There is zero telemetry, analytics, or account requirement. The only optional network request checks `api.github.com/repos/karsney/full-fokus/releases/latest` for updates and can be disabled in Settings.
 
-If you previously used `v3.0.0` or `v3.1.0` with notification muting enabled, `v3.1.1` automatically checks for and restores any leftover `dnd_backup.json` once on startup.
+## License and Notice
 
-## Security & SmartScreen
-
-Prebuilt release executables are currently unsigned. Microsoft Defender SmartScreen may show an unrecognized publisher warning on first launch. Download only from the official GitHub Releases page, verify `SHA256SUMS.txt`, or build from source.
-
-## Privacy & Local Storage
-
-Full Föküs works completely offline with zero telemetry, ads, or tracking. The only optional network request is checking `api.github.com/repos/karsney/full-fokus/releases/latest` for new versions, which you can disable in Settings. Data is stored locally in `%APPDATA%\FullFokus\state_v2.json`.
-
-## License & Notice
-
-Licensed under the [MIT License](LICENSE). Third-party dependency licenses are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+Distributed under the [MIT License](LICENSE). Third-party dependency notices are available in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
 
 Full Föküs is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any third-party brand, company, or creator. The software is provided "as is", without warranty of any kind. Developers are not liable for missed notifications or any damages arising from the use of this software to the maximum extent permitted by applicable law.
